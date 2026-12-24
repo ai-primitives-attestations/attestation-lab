@@ -25,7 +25,10 @@ it is not a general-purpose production policy.
 
 The tagged GitHub run builds the artifact. On a trusted local signer, set
 `COSIGN_PASSWORD` without displaying it, then run
-`bash scripts/e1-stage-release.sh <successful-tag-run-id> <private-key> <cosign> <new-work-directory>`.
+`bash scripts/e1-stage-release.sh <tag> <successful-tag-run-id> <private-key> <cosign> <new-work-directory>`.
+This revision accepts the two repetition tags `e1-v1.0.2` and `e1-v1.0.3`;
+the script and workflow deliberately reject other tags. The release notes and
+workflow summary render the client commands for the selected tag.
 The script downloads the CI artifact, independently rebuilds and compares it,
 signs the ZIP and inventory, stages a draft and dispatches a separate server
 gate. The gate and client run on GitHub; the private key stays local. Review

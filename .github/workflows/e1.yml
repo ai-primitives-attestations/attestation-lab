@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: [e1-v1.0.1]
+    tags: [e1-v1.0.2, e1-v1.0.3]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Show client verification instructions
-        run: cat docs/e1-release-notes.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/e1-v1.0.2|refs/tags/e1-v1.0.3)
+              sed "s/e1-v1.0.1/$GITHUB_REF_NAME/g" docs/e1-release-notes.md >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *) cat docs/e1-release-notes.md >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
       - name: Install pinned Cosign
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,7 +55,7 @@ jobs:
           if-no-files-found: error
 
   server-gate:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/tags/e1-v1.0.1'
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/tags/e1-v1.0.2' || github.ref == 'refs/tags/e1-v1.0.3')
     needs: build-and-test
     runs-on: ubuntu-24.04
     permissions:
