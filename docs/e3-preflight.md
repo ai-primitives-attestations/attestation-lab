@@ -67,7 +67,7 @@ free of personal information. Before issuing a token or attestation:
 As of this preflight, the repository is public and the organization API
 reported zero configured repository custom properties included in OIDC
 tokens. This is a point-in-time observation and must be checked again before
-signing. No dedicated automation-actor variable was configured.
+signing.
 
 ## Preparing the GitHub App route
 
@@ -122,8 +122,14 @@ signing. No dedicated automation-actor variable was configured.
    workflow. Protect the variable and workflow from unauthorized changes.
    The probe alone does not set the variable or publish anything.
 
-The probe workflow exists to make the actor check possible; an App installation
-and a successful App-triggered run have not yet been established.
+The App installation reports selected-repository access with Actions write and
+Metadata read; its full repository selection was not inspected. An installation
+token restricted to the lab repository was used to dispatch the
+[successful actor probe](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51684940334).
+Both actor fields matched the expected App bot, and the approved bot is now
+configured in `E3_AUTOMATION_ACTOR`. The probe did not request OIDC or create
+an attestation. This verifies attribution for that run only; it does not
+establish anonymity or authorize later publication.
 
 ## Proposed experiment
 
