@@ -1,4 +1,9 @@
-# E0: unsigned release baseline
+# Attestation lab
+
+- [E0: unsigned release baseline](docs/e0-release-notes.md)
+- [E1: self-managed Cosign signing](docs/e1-release-notes.md)
+
+## E0: unsigned release baseline
 
 **Status: E0 has been exercised locally and through one GitHub release.** See
 [the observed results](results/e0-github.md) for evidence and outstanding

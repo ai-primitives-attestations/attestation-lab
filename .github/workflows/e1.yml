@@ -1,0 +1,233 @@
+name: E1 key-based signing
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: [e1-v1.0.0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Show client verification instructions
+        run: cat docs/e1-release-notes.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned Cosign
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-e1-cosign.sh "$RUNNER_TEMP/cosign"
+      - name: Test signature and extraction policies
+        run: python3 tests/test_e1.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" --report out/e1-results.json
+      - name: Build and compare clean artifacts
+        run: |
+          python3 e0.py build --source fixtures/collection --output out/first
+          python3 e0.py build --source fixtures/collection --output out/second
+          cmp out/first/synthetic-collection-1.0.0.zip out/second/synthetic-collection-1.0.0.zip
+          cmp out/first/inventory.json out/second/inventory.json
+          cp -a out/first out/bundle
+      - name: Record unsigned build metadata
+        run: |
+          python3 -c 'import json, os, platform; print(json.dumps({"authenticated": False, "commit": os.environ["GITHUB_SHA"], "run_id": os.environ["GITHUB_RUN_ID"], "python": platform.python_version(), "cosign": "v3.0.3"}, indent=2))' > out/build-info.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e1-build
+          path: |
+            out/bundle/
+            out/e1-results.json
+            out/build-info.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e1-cosign
+          path: ${{ runner.temp }}/cosign/cosign-linux-amd64
+          compression-level: 0
+          if-no-files-found: error
+
+  sign:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/e1-v1.0.0'
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check release commit
+        run: git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e1-cosign
+          path: ${{ runner.temp }}/cosign
+      - name: Check Cosign binary
+        run: |
+          echo "052363a0e23e2e7ed53641351b8b420918e7e08f9c1d8a42a3dd3877a78a2e10  $RUNNER_TEMP/cosign/cosign-linux-amd64" | sha256sum --check
+          chmod 755 "$RUNNER_TEMP/cosign/cosign-linux-amd64"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e1-build
+          path: out
+      - name: Sign ZIP and inventory with the dedicated key
+        env:
+          E1_COSIGN_KEY: ${{ secrets.E1_COSIGN_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.E1_COSIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$E1_COSIGN_KEY" && test -n "$COSIGN_PASSWORD"
+          cosign="$RUNNER_TEMP/cosign/cosign-linux-amd64"
+          "$cosign" public-key --key env://E1_COSIGN_KEY > "$RUNNER_TEMP/actual-e1.pub"
+          cmp policies/e1-signing.pub "$RUNNER_TEMP/actual-e1.pub"
+          for file in out/bundle/synthetic-collection-1.0.0.zip out/bundle/inventory.json; do
+            "$cosign" sign-blob --yes --key env://E1_COSIGN_KEY \
+              --signing-config policies/e1-signing-config.json \
+              --trusted-root policies/e1-trusted-root.json \
+              --bundle "$file.sigstore.json" "$file"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e1-signed
+          path: |
+            out/bundle/
+            out/e1-results.json
+            out/build-info.json
+          if-no-files-found: error
+
+  server-gate:
+    needs: sign
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e1-cosign
+          path: ${{ runner.temp }}/cosign
+      - name: Check Cosign binary
+        run: |
+          echo "052363a0e23e2e7ed53641351b8b420918e7e08f9c1d8a42a3dd3877a78a2e10  $RUNNER_TEMP/cosign/cosign-linux-amd64" | sha256sum --check
+          chmod 755 "$RUNNER_TEMP/cosign/cosign-linux-amd64"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e1-signed
+          path: out
+      - name: Test rejection policies on server
+        run: python3 tests/test_e1.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" --report out/e1-server-results.json
+      - name: Verify before publication
+        run: |
+          python3 e1.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --key policies/e1-signing.pub --key-sha256 "$(cat policies/e1-key.sha256)" \
+            --archive out/bundle/synthetic-collection-1.0.0.zip \
+            --archive-bundle out/bundle/synthetic-collection-1.0.0.zip.sigstore.json \
+            --inventory out/bundle/inventory.json \
+            --inventory-bundle out/bundle/inventory.json.sigstore.json \
+            --destination out/server-extracted
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e1-gated
+          path: |
+            out/bundle/
+            out/e1-results.json
+            out/e1-server-results.json
+            out/build-info.json
+          if-no-files-found: error
+
+  publish:
+    needs: server-gate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e1-cosign
+          path: ${{ runner.temp }}/cosign
+      - name: Check Cosign binary
+        run: |
+          echo "052363a0e23e2e7ed53641351b8b420918e7e08f9c1d8a42a3dd3877a78a2e10  $RUNNER_TEMP/cosign/cosign-linux-amd64" | sha256sum --check
+          chmod 755 "$RUNNER_TEMP/cosign/cosign-linux-amd64"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e1-gated
+          path: out
+      - name: Stage and verify draft release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if response="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" 2>&1)"; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          elif [[ "$response" != *"HTTP 404"* ]]; then
+            echo "Release lookup failed; refusing to publish." >&2
+            exit 1
+          fi
+          tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
+          test "$tag_commit" = "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "E1 self-managed Cosign signing" --notes-file docs/e1-release-notes.md \
+            out/bundle/synthetic-collection-1.0.0.zip \
+            out/bundle/synthetic-collection-1.0.0.zip.sigstore.json \
+            out/bundle/inventory.json out/bundle/inventory.json.sigstore.json \
+            out/e1-results.json out/e1-server-results.json out/build-info.json docs/e1-playbook.md
+          mkdir out/draft
+          gh release download "$GITHUB_REF_NAME" --dir out/draft
+          for file in synthetic-collection-1.0.0.zip synthetic-collection-1.0.0.zip.sigstore.json inventory.json inventory.json.sigstore.json; do
+            cmp "out/bundle/$file" "out/draft/$file"
+          done
+          cmp out/e1-results.json out/draft/e1-results.json
+          cmp out/e1-server-results.json out/draft/e1-server-results.json
+          cmp out/build-info.json out/draft/build-info.json
+          cmp docs/e1-playbook.md out/draft/e1-playbook.md
+          python3 e1.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --key policies/e1-signing.pub --key-sha256 "$(cat policies/e1-key.sha256)" \
+            --archive out/draft/synthetic-collection-1.0.0.zip \
+            --archive-bundle out/draft/synthetic-collection-1.0.0.zip.sigstore.json \
+            --inventory out/draft/inventory.json --inventory-bundle out/draft/inventory.json.sigstore.json \
+            --destination out/draft-extracted
+          tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
+          test "$tag_commit" = "$GITHUB_SHA"
+          gh release edit "$GITHUB_REF_NAME" --draft=false
+      - name: Report release immutability
+        run: |
+          immutable="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq '.immutable // false')"
+          echo "GitHub release immutable: $immutable" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$immutable" != true ]; then
+            echo "Release is mutable; treat this as an explicit protection gap." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  consumer:
+    needs: publish
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e1-cosign
+          path: ${{ runner.temp }}/cosign
+      - name: Check Cosign binary
+        run: |
+          echo "052363a0e23e2e7ed53641351b8b420918e7e08f9c1d8a42a3dd3877a78a2e10  $RUNNER_TEMP/cosign/cosign-linux-amd64" | sha256sum --check
+          chmod 755 "$RUNNER_TEMP/cosign/cosign-linux-amd64"
+      - name: Test rejection policies on client
+        run: python3 tests/test_e1.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" --report out/e1-client-results.json
+      - name: Download release and verify independently
+        run: |
+          mkdir -p out/download
+          gh release download "$GITHUB_REF_NAME" --dir out/download
+          python3 e1.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --key policies/e1-signing.pub --key-sha256 "$(cat policies/e1-key.sha256)" \
+            --archive out/download/synthetic-collection-1.0.0.zip \
+            --archive-bundle out/download/synthetic-collection-1.0.0.zip.sigstore.json \
+            --inventory out/download/inventory.json --inventory-bundle out/download/inventory.json.sigstore.json \
+            --destination out/client-extracted
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e1-client-results
+          path: out/e1-client-results.json
+          if-no-files-found: error
