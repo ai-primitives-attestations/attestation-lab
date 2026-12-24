@@ -2,13 +2,13 @@
 
 ## Provisioning a test key
 
-Use a dedicated encrypted key, generated outside the repository. Provision the
-encrypted private key and its password as separate protected CI secrets named
-`E1_COSIGN_KEY` and `E1_COSIGN_PASSWORD`; never commit, print or publish either.
-The signing job accepts secrets only on the E1 release-tag push, after checking
-that the target commit is reachable from the default branch. The repository
-must restrict who can change workflows, create tags and read or replace
-secrets. This example does not by itself enforce those administrative controls.
+Use a dedicated encrypted key, generated and retained outside the repository.
+Never commit, print, publish or transfer the private key or its password to
+GitHub. The signing stage runs locally; GitHub builds the fixture and performs
+the server gate and consumer checks. This manual handoff is a deliberate lab
+limitation, not an unattended CI signing service. Restrict who can change
+workflows, create tags and publish releases; this example does not itself
+enforce those administrative controls.
 
 Independently distribute the authorized public-key fingerprint and review
 the public key and policy in the tagged commit before trusting either. For a
@@ -23,22 +23,25 @@ signature failure, key fingerprint mismatch or unsafe archive stops
 installation. `--insecure-ignore-tlog` deliberately excludes transparency;
 it is not a general-purpose production policy.
 
-The release workflow stages and verifies a draft, publishes it only after
-the gate succeeds, and checks a fresh download. Review the workflow run,
-release immutability and test results. A failed draft remains unpublished;
-investigate rather than silently replacing an existing release.
+The tagged GitHub run builds the artifact. On a trusted local signer, set
+`COSIGN_PASSWORD` without displaying it, then run
+`bash scripts/e1-stage-release.sh <successful-tag-run-id> <private-key> <cosign> <new-work-directory>`.
+The script downloads the CI artifact, independently rebuilds and compares it,
+signs the ZIP and inventory, stages a draft and dispatches a separate server
+gate. The gate and client run on GitHub; the private key stays local. Review
+the workflow run, release immutability and test results. A failed draft
+remains unpublished; investigate rather than silently replacing a version.
 
 ## Rotation, compromise and recovery
 
-On suspected compromise, remove or disable the affected CI secrets and stop
-trusting the affected fingerprint. Generate a new dedicated key and
+On suspected compromise, stop trusting the affected fingerprint. Generate a new dedicated key and
 distribute its fingerprint through a separately authenticated channel.
 Publish a new version; retain the old evidence for incident analysis. An
 offline client cannot learn a changed trust policy automatically and may
 continue accepting an old signature until its policy is updated. This lab
 does not implement a revocation service or freshness/rollback protection.
 
-Delete the dedicated CI secrets and local private key after completing this
-one-off experiment. To repeat signing later, provision a new test key and
+Delete the local private key after completing this one-off experiment. To
+repeat signing later, provision a new test key and
 update the trust policy; old signatures remain verifiable with the old public
 key, but must not be accepted after that key is removed from policy.

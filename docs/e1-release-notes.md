@@ -59,5 +59,6 @@ experiment and must not be interpreted as transparency assurance.
 
 Only the ZIP and inventory are signed; the README, reports, workflow and
 other release metadata are not authenticated by these signatures. A valid
-old signed release can still be replayed. Refer to the playbook for key
-handling and the results for observed outcomes and remaining limitations.
+old signed release can still be replayed. Signing is a manual local stage,
+not an unattended GitHub CI job. Refer to the playbook for key handling and
+the results for observed outcomes and remaining limitations.
