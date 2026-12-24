@@ -3,7 +3,7 @@
 Status: E0 exercised end to end once; E1 evaluated over three runs with
 mandatory-policy gaps; E2 has three exercised synthetic-identity releases and
 documented mandatory-policy gaps;
-E3-E9 remain planned. See the lab's results for
+E3 privacy preflight is underway; E4-E9 remain planned. See the lab's results for
 verified behavior and remaining gaps. Updated: 2026-12-24.
 
 ## 1. Objective and boundaries

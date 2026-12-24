@@ -3,6 +3,7 @@
 - [E0: unsigned release baseline](docs/e0-release-notes.md)
 - [E1: self-managed Cosign signing](docs/e1-release-notes.md)
 - [E2: isolated keyless feasibility](results/e2-local-feasibility.md)
+- [E3: GitHub provenance privacy preflight](docs/e3-preflight.md)
 
 ## E2: isolated keyless feasibility
 
