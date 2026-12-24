@@ -28,6 +28,9 @@ case **passes** to demonstrate the missing trust anchor. Cases requiring a
 signature, signer identity, provenance, release or live service are not
 applicable locally and are not counted as passes.
 
+For a fresh client downloading the published release, follow the
+[release verification instructions](docs/e0-release-notes.md).
+
 Verification checks the ZIP digest, inventory membership, per-file digests,
 size limits and safe paths/types. It stages extraction before moving the
 result into a previously nonexistent destination. It assumes the caller

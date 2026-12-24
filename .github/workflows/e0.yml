@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Show client verification instructions
+        run: cat docs/e0-release-notes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Record tool versions
         run: |
           python3 --version
@@ -91,7 +93,7 @@ jobs:
           fi
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
             --title "E0 unsigned baseline" \
-            --notes "Unsigned synthetic control. The inventory does not establish authenticity or provenance." \
+            --notes-file docs/e0-release-notes.md \
             out/bundle/synthetic-collection-1.0.0.zip out/bundle/inventory.json \
             out/results.json out/build-info.json README.md docs/e0-playbook.md
           mkdir -p out/draft
