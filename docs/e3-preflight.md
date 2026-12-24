@@ -71,18 +71,29 @@ signing. No dedicated automation-actor variable was configured.
 
 ## Preparing the GitHub App route
 
-1. Register a user-managed GitHub App with a non-personal public name and
-   profile suitable for the public lab. Install it **only** on the lab
-   repository, with repository Actions read and write permission for workflow
-   dispatch and the required default Metadata read permission. Do not grant
-   Contents write merely to run the actor probe. Disable webhooks if they are
-   not needed. GitHub organization policy may require administrator approval.
-2. Keep the App private key and installation token in an operator-controlled
+1. As an organization owner or authorized App manager, open the organization's
+   **Settings → Developer settings → GitHub Apps → New GitHub App**. Enter a
+   globally unique, non-personal App name and use
+   `https://github.com/ai-primitives-attestations/attestation-lab` as the
+   homepage. Leave callback and setup URLs blank, do not request user
+   authorization, and clear **Webhook → Active**. Under **Repository
+   permissions**, set **Actions** to **Read and write**; leave **Metadata**
+   at its required read-only default and all other permissions at no access.
+   Select **Only on this account** and create the App. Do not grant Contents
+   write merely to run the actor probe.
+2. In the new App's settings, select **Install App**, choose the
+   `ai-primitives-attestations` organization and **Only select repositories**,
+   then select `attestation-lab`. Organization policy may require approval.
+   On the App settings page, note the App ID and generate a private key. Store
+   the downloaded key securely outside the repository; do not share it.
+   The App's installation settings URL contains the installation ID. These
+   IDs identify the App and installation; they are not the private key.
+3. Keep the App private key and installation token in an operator-controlled
    secure environment. Do not paste them into chat, repository files, logs,
    command arguments or workflow inputs. Installation access tokens expire;
    create one as documented by GitHub and limit its repository access and
    permissions where supported.
-3. Use the App installation token, **not** an App acting on behalf of a user,
+4. Use the App installation token, **not** an App acting on behalf of a user,
    to send `workflow_dispatch` to
    `repos/ai-primitives-attestations/attestation-lab/actions/workflows/e3-actor-probe.yml/dispatches`.
    The request body must specify `ref` as `main` and `inputs.expected_actor`
@@ -100,13 +111,13 @@ signing. No dedicated automation-actor variable was configured.
 
    Replace the placeholder with the non-personal App bot login. Do not put
    the installation token in this command or the shell history.
-4. Inspect the probe's workflow result. It compares both actor fields to the
+5. Inspect the probe's workflow result. It compares both actor fields to the
    expected bot login without printing those fields. It has no repository
    permissions, checks out no code and does not request OIDC or create an
    attestation. If it fails, do not proceed to signing; investigate attribution
    and permissions. A successful probe is evidence of this run's attribution,
    not a guarantee of anonymity or future configuration.
-5. After a successful probe and privacy review, configure the approved bot as
+6. After a successful probe and privacy review, configure the approved bot as
    `E3_AUTOMATION_ACTOR` and apply the same check to the future attesting
    workflow. Protect the variable and workflow from unauthorized changes.
    The probe alone does not set the variable or publish anything.
@@ -155,6 +166,7 @@ behavior and the ability to reproduce builds remain to be tested.
 - [GitHub: artifact attestations and public transparency](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 - [GitHub: OIDC token claims](https://docs.github.com/en/actions/reference/security/oidc)
 - [GitHub: authenticating as an App installation](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation)
+- [GitHub: registering a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app)
 - [GitHub: workflow dispatch API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
 - [GitHub: App permissions for API endpoints](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps)
 - [GitHub CLI: attestation verification](https://cli.github.com/manual/gh_attestation_verify)
