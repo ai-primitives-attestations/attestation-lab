@@ -1,0 +1,181 @@
+name: E2 synthetic keyless signing
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: [e2-v1.0.1, e2-v1.0.2, e2-v1.0.3, e2-v1.0.4-negative]
+  workflow_dispatch:
+    inputs:
+      trust_root_sha256:
+        description: Locally authenticated synthetic trust-root SHA-256
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Show client verification instructions
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/e2-v1.0.1|refs/tags/e2-v1.0.2|refs/tags/e2-v1.0.3)
+              sed "s/e2-v1.0.1/$GITHUB_REF_NAME/g" docs/e2-release-notes.md >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            refs/tags/e2-v1.0.4-negative)
+              echo "E2 negative draft-gate test: no public release is expected." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *) cat docs/e2-release-notes.md >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+      - name: Test archive policies
+        run: python3 tests/test_e0.py --report out/e2-build-results.json
+      - name: Build and compare clean artifacts
+        run: |
+          python3 e0.py build --source fixtures/collection --output out/first
+          python3 e0.py build --source fixtures/collection --output out/second
+          cmp out/first/synthetic-collection-1.0.0.zip out/second/synthetic-collection-1.0.0.zip
+          cmp out/first/inventory.json out/second/inventory.json
+          cp -a out/first out/bundle
+      - name: Record unsigned build metadata
+        run: |
+          python3 -c 'import json, os, platform; print(json.dumps({"authenticated": False, "commit": os.environ["GITHUB_SHA"], "run_id": os.environ["GITHUB_RUN_ID"], "python": platform.python_version(), "cosign": "v3.0.3", "identity": "synthetic-local"}, indent=2))' > out/build-info.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2-build
+          path: |
+            out/bundle/
+            out/e2-build-results.json
+            out/build-info.json
+          if-no-files-found: error
+
+  server-gate:
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/tags/e2-v1.0.1' || github.ref == 'refs/tags/e2-v1.0.2' || github.ref == 'refs/tags/e2-v1.0.3' || github.ref == 'refs/tags/e2-v1.0.4-negative')
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      E2_ROOT_SHA256: ${{ inputs.trust_root_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate externally supplied trust policy
+        run: |
+          [[ "$E2_ROOT_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          echo "Trust-root fingerprint supplied via workflow input; independent authentication remains an external assumption." >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned Cosign
+        run: bash scripts/install-e1-cosign.sh "$RUNNER_TEMP/cosign"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e2-build
+          path: out/build
+      - name: Download draft and compare its contents
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
+          mkdir -p out/draft
+          gh release download "$GITHUB_REF_NAME" --dir out/draft
+          printf '%s\n' build-info.json e2-build-results.json e2-isolated-results.json e2-playbook.md e2-signer-results.json \
+            inventory.json inventory.json.sigstore.json synthetic-collection-1.0.0.zip \
+            synthetic-collection-1.0.0.zip.sigstore.json trusted-root.json | sort > out/expected-assets
+          find out/draft -maxdepth 1 -type f -printf '%f\n' | sort > out/actual-assets
+          cmp out/expected-assets out/actual-assets
+          cmp out/build/bundle/synthetic-collection-1.0.0.zip out/draft/synthetic-collection-1.0.0.zip
+          cmp out/build/bundle/inventory.json out/draft/inventory.json
+      - name: Verify draft before publication
+        run: |
+          python3 e2.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --trust-root out/draft/trusted-root.json --trust-root-sha256 "$E2_ROOT_SHA256" \
+            --archive out/draft/synthetic-collection-1.0.0.zip \
+            --archive-bundle out/draft/synthetic-collection-1.0.0.zip.sigstore.json \
+            --inventory out/draft/inventory.json \
+            --inventory-bundle out/draft/inventory.json.sigstore.json --destination out/server-extracted
+      - name: Test rejection policies on server
+        run: |
+          python3 tests/test_e2.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --evidence-dir out/draft --trust-root-sha256 "$E2_ROOT_SHA256" \
+            --role server --report out/e2-server-results.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2-gated
+          path: |
+            out/draft/
+            out/e2-server-results.json
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/tags/e2-v1.0.1' || github.ref == 'refs/tags/e2-v1.0.2' || github.ref == 'refs/tags/e2-v1.0.3'
+    needs: server-gate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      E2_ROOT_SHA256: ${{ inputs.trust_root_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pinned Cosign
+        run: bash scripts/install-e1-cosign.sh "$RUNNER_TEMP/cosign"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e2-gated
+          path: out
+      - name: Recheck draft before publication
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
+          mkdir -p out/current
+          gh release download "$GITHUB_REF_NAME" --dir out/current
+          diff -r out/draft out/current
+          python3 e2.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --trust-root out/current/trusted-root.json --trust-root-sha256 "$E2_ROOT_SHA256" \
+            --archive out/current/synthetic-collection-1.0.0.zip \
+            --archive-bundle out/current/synthetic-collection-1.0.0.zip.sigstore.json \
+            --inventory out/current/inventory.json \
+            --inventory-bundle out/current/inventory.json.sigstore.json --destination out/publish-extracted
+          tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
+          test "$tag_commit" = "$GITHUB_SHA"
+          gh release edit "$GITHUB_REF_NAME" --draft=false
+      - name: Report release immutability
+        run: |
+          immutable="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq '.immutable // false')"
+          echo "GitHub release immutable: $immutable" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$immutable" != true ]; then
+            echo "Release is mutable; treat this as an explicit protection gap." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  consumer:
+    needs: publish
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      E2_ROOT_SHA256: ${{ inputs.trust_root_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pinned Cosign
+        run: bash scripts/install-e1-cosign.sh "$RUNNER_TEMP/cosign"
+      - name: Download release and verify independently
+        run: |
+          mkdir -p out/download
+          gh release download "$GITHUB_REF_NAME" --dir out/download
+          python3 e2.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --trust-root out/download/trusted-root.json --trust-root-sha256 "$E2_ROOT_SHA256" \
+            --archive out/download/synthetic-collection-1.0.0.zip \
+            --archive-bundle out/download/synthetic-collection-1.0.0.zip.sigstore.json \
+            --inventory out/download/inventory.json \
+            --inventory-bundle out/download/inventory.json.sigstore.json --destination out/client-extracted
+          echo "Client verified a fresh release download. Follow the build summary for client commands and independent trust-root authentication." >> "$GITHUB_STEP_SUMMARY"
+      - name: Test rejection policies on client
+        run: |
+          python3 tests/test_e2.py --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --evidence-dir out/download --trust-root-sha256 "$E2_ROOT_SHA256" \
+            --role client --report out/e2-client-results.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2-client-results
+          path: out/e2-client-results.json
+          if-no-files-found: error

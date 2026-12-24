@@ -10,26 +10,29 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.request import urlopen
 
-ISSUER = "http://127.0.0.1:59090"
+import e0
+import e2
+from e2_policy import COSIGN_SHA256, IDENTITY, ISSUER
+
 FULCIO = "http://127.0.0.1:58080"
 REKOR = "http://127.0.0.1:53000"
 CT = "http://127.0.0.1:56962"
 TSA = "http://127.0.0.1:53003/api/v1/timestamp"
-IDENTITY = "https://github.com/synthetic-lab/synthetic-repo/.github/workflows/test.yml@refs/tags/demo"
 TOOL_DIGESTS = {
     "fulcio-linux-amd64": "553aadc78ce9970e3fd97185eced784a04c9ccbb92a3b1a55c9430ed881161a6",
     "rekor-server-posix-linux-amd64": "b5149e30c6c61327935a3ca8b08b475786e30d41b2ea7b5de8a5b6edf2f6540c",
     "timestamp-server-linux-amd64": "e227d841f8d32e7dc2ecf5934db7e4b69caf0913f54ef75c70efb9921bdea263",
 }
-COSIGN_DIGEST = "052363a0e23e2e7ed53641351b8b420918e7e08f9c1d8a42a3dd3877a78a2e10"
 
 
 def run(*args, input_bytes=None):
@@ -85,8 +88,18 @@ def main(args):
     for name, digest in expected.items():
         if hashlib.sha256((bin_dir / name).read_bytes()).hexdigest() != digest:
             raise RuntimeError(f"tool checksum mismatch: {name}")
-    if hashlib.sha256(cosign.read_bytes()).hexdigest() != COSIGN_DIGEST:
+    if hashlib.sha256(cosign.read_bytes()).hexdigest() != COSIGN_SHA256:
         raise RuntimeError("tool checksum mismatch: cosign")
+
+    if (args.package_dir is None) != (args.export_dir is None):
+        raise ValueError("--package-dir and --export-dir must be supplied together")
+    package_dir = args.package_dir.resolve(strict=True) if args.package_dir else None
+    export_dir = args.export_dir.absolute() if args.export_dir else None
+    if export_dir is not None:
+        if export_dir.exists() or export_dir.is_symlink():
+            raise ValueError("export directory already exists")
+        if not export_dir.parent.is_dir():
+            raise ValueError("export directory parent must exist")
 
     ip = shutil.which("ip")
     if ip is None:
@@ -98,11 +111,14 @@ def main(args):
         parent_ns = os.open("/proc/self/ns/net", os.O_RDONLY)
         os.set_inheritable(parent_ns, True)
         environment = {"HOME": tempfile.gettempdir(), "PATH": os.defpath + ":/usr/sbin", "LANG": "C"}
-        os.execve(unshare, [
+        command = [
             unshare, "--user", "--map-root-user", "--net", sys.executable, str(Path(__file__).resolve()),
             "--tools-dir", str(bin_dir), "--cosign", str(cosign),
             "--ct-sha256", args.ct_sha256, "--parent-netns-fd", str(parent_ns),
-        ], environment)
+        ]
+        if package_dir is not None:
+            command.extend(["--package-dir", str(package_dir), "--export-dir", str(export_dir)])
+        os.execve(unshare, command, environment)
 
     parent_ns = os.fstat(args.parent_netns_fd).st_ino
     if os.readlink(f"/proc/self/fd/{args.parent_netns_fd}") != f"net:[{parent_ns}]":
@@ -124,6 +140,25 @@ def main(args):
     with tempfile.TemporaryDirectory(prefix="e2-prototype-") as folder:
         root = Path(folder)
         os.environ["HOME"] = str(root)
+        if package_dir is None:
+            artifact_names = ("seed.txt", "artifact.txt")
+            for name in artifact_names:
+                write(root / name, f"Synthetic local Sigstore experiment: {name}.\n")
+        else:
+            artifact_names = (e0.INVENTORY_NAME, e0.ARCHIVE_NAME)
+            e0.build(Path(__file__).resolve().parent / "fixtures" / "collection", root / "rebuilt")
+            for name in artifact_names:
+                source = package_dir / name
+                if source.is_symlink() or not source.is_file():
+                    raise ValueError(f"package input is not a regular file: {name}")
+                if source.stat().st_size != (root / "rebuilt" / name).stat().st_size:
+                    raise ValueError(f"package differs from synthetic fixture: {name}")
+                data = source.read_bytes()
+                if data != (root / "rebuilt" / name).read_bytes():
+                    raise ValueError(f"package differs from synthetic fixture: {name}")
+                (root / name).write_bytes(data)
+        artifact_name = artifact_names[-1]
+        artifact_bundle = artifact_name + ".sigstore.json"
         password = secrets.token_hex(24)
         write(root / "password", password)
         run("openssl", "req", "-new", "-x509", "-newkey", "ec",
@@ -236,14 +271,34 @@ def main(args):
                 f"--oidc-provider=url={ISSUER},api-version=1,start-time={start_time},operator=local-test",
                 f"--tsa=url={TSA},api-version=1,start-time={start_time},operator=local-test",
                 "--rekor-config=ANY", "--tsa-config=ANY", "--out", root / "signing-config.json")
-            for name in ("seed", "artifact"):
-                write(root / f"{name}.txt", f"Synthetic local Sigstore experiment: {name}.\n")
+            for name in artifact_names:
                 run(cosign, "sign-blob", "--yes", "--oidc-disable-ambient-providers",
                     "--identity-token", root / "token", "--trusted-root", root / "trusted-root.json",
                     "--signing-config", root / "signing-config.json",
-                    "--bundle", root / f"{name}.bundle.json", root / f"{name}.txt")
+                    "--bundle", root / (name + ".sigstore.json"), root / name)
 
-            bundle = json.loads((root / "artifact.bundle.json").read_text())
+            unsafe = root / "unsafe"
+            unsafe.mkdir()
+            unsafe_data = b"synthetic path traversal fixture\n"
+            unsafe_name = "../outside.txt"
+            entry_info = zipfile.ZipInfo(unsafe_name)
+            entry_info.create_system = 3
+            entry_info.external_attr = (stat.S_IFREG | 0o644) << 16
+            with zipfile.ZipFile(unsafe / e0.ARCHIVE_NAME, "w") as archive:
+                archive.writestr(entry_info, unsafe_data)
+            unsafe_inventory = {
+                "format": e0.FORMAT,
+                "artifact": {"name": e0.ARCHIVE_NAME, "sha256": e0.digest((unsafe / e0.ARCHIVE_NAME).read_bytes())},
+                "entries": [{"path": unsafe_name, "size": len(unsafe_data), "sha256": e0.digest(unsafe_data)}],
+            }
+            write(unsafe / e0.INVENTORY_NAME, json.dumps(unsafe_inventory))
+            for name in (e0.INVENTORY_NAME, e0.ARCHIVE_NAME):
+                run(cosign, "sign-blob", "--yes", "--oidc-disable-ambient-providers",
+                    "--identity-token", root / "token", "--trusted-root", root / "trusted-root.json",
+                    "--signing-config", root / "signing-config.json",
+                    "--bundle", unsafe / (name + ".sigstore.json"), unsafe / name)
+
+            bundle = json.loads((root / artifact_bundle).read_text())
             material = bundle["verificationMaterial"]
             entry = material["tlogEntries"][0]
             proof = entry["inclusionProof"]
@@ -252,7 +307,7 @@ def main(args):
             if not material["timestampVerificationData"]["rfc3161Timestamps"]:
                 raise RuntimeError("missing RFC 3161 timestamp")
 
-            def verify(artifact="artifact.txt", evidence="artifact.bundle.json",
+            def verify(artifact=artifact_name, evidence=artifact_bundle,
                        trust="trusted-root.json", identity=IDENTITY, issuer=ISSUER):
                 return subprocess.run(
                     [str(cosign), "verify-blob", "--use-signed-timestamps",
@@ -289,7 +344,7 @@ def main(args):
             trusted = json.loads((root / "trusted-root.json").read_text())
             trusted["certificateAuthorities"] = []
             write(root / "missing-ca-root.json", json.dumps(trusted))
-            write(root / "truncated.json", (root / "artifact.bundle.json").read_text()[:100])
+            write(root / "truncated.json", (root / artifact_bundle).read_text()[:100])
 
             cases = [
                 ("valid offline bundle", {}, None),
@@ -306,6 +361,7 @@ def main(args):
                 ("missing signing CA trust", {"trust": "missing-ca-root.json"}, "failed to verify leaf certificate"),
                 ("truncated bundle", {"evidence": "truncated.json"}, "trusted-root only supported"),
             ]
+            outcomes = []
             for role in ("server", "client"):
                 if role == "client":
                     for _, process in reversed(processes):
@@ -320,8 +376,53 @@ def main(args):
                         raise RuntimeError(f"unexpected outcome for {role} {label}: {result.stderr.decode()[-800:]}")
                     if expected_error is not None and expected_error not in result.stderr.decode():
                         raise RuntimeError(f"unexpected rejection reason for {role} {label}: {result.stderr.decode()[-800:]}")
+                    outcomes.append({"role": role, "case": label,
+                                     "expected": "accept" if expected_error is None else "reject",
+                                     "pass": True})
                     print(f"PASS: {role} {label} {'accepted' if expected_error is None else 'rejected'}")
+                for name in artifact_names:
+                    result = verify(artifact=name, evidence=name + ".sigstore.json")
+                    if result.returncode:
+                        raise RuntimeError(f"{role} verification failed for {name}: {result.stderr.decode()[-800:]}")
+                unsafe_destination = root / f"unsafe-{role}"
+                try:
+                    e2.verify(cosign, root / "trusted-root.json",
+                              e2.file_sha256(root / "trusted-root.json"),
+                              unsafe / e0.ARCHIVE_NAME, unsafe / (e0.ARCHIVE_NAME + ".sigstore.json"),
+                              unsafe / e0.INVENTORY_NAME, unsafe / (e0.INVENTORY_NAME + ".sigstore.json"),
+                              unsafe_destination)
+                except ValueError as error:
+                    if "unsafe archive path" not in str(error) or unsafe_destination.exists():
+                        raise
+                else:
+                    raise RuntimeError(f"{role} accepted a signed unsafe archive")
+                outcomes.append({"role": role, "case": "signed unsafe archive",
+                                 "expected": "reject", "pass": True})
+                print(f"PASS: {role} signed unsafe archive rejected without installation")
             print("PASS: services stopped; all client checks used the isolated offline verifier")
+
+            if export_dir is not None:
+                write(root / "e2-isolated-results.json", json.dumps({
+                    "experiment": "E2", "identity": "synthetic-local",
+                    "services_stopped_before_client": True, "results": outcomes,
+                }, indent=2) + "\n")
+                public_names = ["trusted-root.json", "e2-isolated-results.json"]
+                for name in artifact_names:
+                    public_names.extend([name, name + ".sigstore.json"])
+                private_values = [password.encode(), (root / "token").read_bytes()]
+                for name in ("ca.key", "oidc.key", "ct.key", "rekor.key"):
+                    pem = (root / name).read_bytes()
+                    private_values.append(pem)
+                    private_values.append(b"".join(line for line in pem.splitlines() if not line.startswith(b"-----")))
+                public_data = {name: (root / name).read_bytes() for name in public_names}
+                if any(secret in data for data in public_data.values() for secret in private_values):
+                    raise ValueError("private test material found in export")
+                export_dir.mkdir(mode=0o700)
+                for name, data in public_data.items():
+                    with (export_dir / name).open("xb") as target:
+                        target.write(data)
+                print("PASS: exported synthetic package, bundles and public trust root")
+                print("Trust-root SHA-256:", hashlib.sha256(public_data["trusted-root.json"]).hexdigest())
         finally:
             for _, process in reversed(processes):
                 if process.poll() is None:
@@ -337,6 +438,8 @@ if __name__ == "__main__":
     parser.add_argument("--tools-dir", type=Path, required=True)
     parser.add_argument("--cosign", type=Path, required=True)
     parser.add_argument("--ct-sha256", required=True)
+    parser.add_argument("--package-dir", type=Path)
+    parser.add_argument("--export-dir", type=Path)
     parser.add_argument("--parent-netns-fd", type=int, help=argparse.SUPPRESS)
     arguments = parser.parse_args()
     if not re.fullmatch(r"[a-f0-9]{64}", arguments.ct_sha256):

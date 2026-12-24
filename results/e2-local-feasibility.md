@@ -1,8 +1,9 @@
 # E2: isolated keyless feasibility
 
-**Status: preliminary local feasibility only, not a completed E2 experiment.**
-There is no E2 CI/release workflow, release asset, independent consumer
-deployment or production identity validation yet. No SLSA level is claimed.
+**Status: preliminary local feasibility, not a completed E2 experiment.**
+The E2 release workflow has been implemented but not yet exercised; no
+independent consumer deployment or production identity validation is
+established. No SLSA level is claimed.
 
 ## What was exercised
 
@@ -50,8 +51,8 @@ Cosign verified the SCT and the Rekor signed checkpoint and inclusion proof;
 an SCT is a promise, **not** a CT inclusion proof. No independent witness,
 log consistency monitor, or CT inclusion check was exercised. The server and
 client roles invoke the same verifier on the same host; they are not
-independently administered implementations. They do not yet test packaging,
-safe extraction, a draft gate or a released download.
+independently administered implementations. Those initial runs did not test
+packaging, safe extraction, a draft gate or a released download.
 
 An initial run exposed a checkpoint-origin mismatch: the pinned verifier
 uses the URL hostname without its port for the Rekor v2 checkpoint verifier.
@@ -101,16 +102,17 @@ python3 e2-local-smoke.py --tools-dir /path/to/servers \
 
 The script pins the release-binary hashes, checks the supplied CT hash, creates
 the namespace itself and exits nonzero on any failed check. It uses no existing
-OIDC or GitHub credentials. It does not publish or retain the generated
-artifact, evidence or test trust root.
+OIDC or GitHub credentials. By default it does not publish or retain the
+generated artifact, evidence or test trust root. The optional package/export
+mode described in the E2 playbook exports an allowlisted synthetic package,
+public evidence and a results report after offline verification.
 
 ## Remaining work
 
-Design a safe local-signing-to-GitHub handoff and separately authenticated
-consumer trust policy; package and sign the synthetic ZIP and inventory;
-implement and test the draft server gate, publication and independent client
-verification; retain public-safe evidence; provide release and workflow
-instructions; and measure the complete flow. Add the remaining applicable
-shared policy cases, including rollback, trust rotation and post-gate
-substitution. Record unresolved security assumptions and operational effort
-before deciding whether the stack meets the mandatory policy.
+Exercise the local-signing-to-GitHub handoff, draft server gate, publication
+and fresh-download client verification; retain public-safe evidence and
+measure the complete flow. The separately authenticated consumer trust
+channel remains an external assumption. Add the remaining applicable shared
+policy cases, including rollback, trust rotation and post-gate substitution.
+Record unresolved security assumptions and operational effort before
+deciding whether the stack meets the mandatory policy.
