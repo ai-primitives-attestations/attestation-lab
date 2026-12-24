@@ -10,7 +10,8 @@
    merely because it has a version-looking name.
 3. Run the tests and manual build/verify commands in the README. Preserve the
    report, Python version, source commit, archive digest and run timestamps.
-4. Review the workflow and pin changes. A public release has not been tested.
+4. Review the workflow and pin changes. See the GitHub results for the
+   previously observed release and remaining limitations.
 
 ## Publishing and consuming
 

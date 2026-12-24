@@ -1,6 +1,7 @@
 # E0 local findings
 
-Status: **local validation only; end-to-end release not validated**.
+Status: **local validation results**. The subsequent GitHub release run is
+documented in [E0 GitHub findings](e0-github.md).
 Date: 2026-12-24. Runtime: Python 3.10.12.
 
 Three local repetitions each passed 27/27 checks. Each repetition built from
@@ -17,8 +18,6 @@ accepted a replacement archive with a matching replacement inventory, as
 expected for this deliberately unsigned control. This is a demonstrated
 authenticity gap, not a successful security control.
 
-The GitHub workflow passes static actionlint checks. It has not been run on
-GitHub; release publication, independent release download, tag protection,
-immutability, real CI permissions and failure recovery remain unverified.
-There is no signing, provenance, trust policy, live server or independent
+The GitHub workflow passed static actionlint checks. There is no package
+signature, build provenance, trust policy, live server or independent
 production client in E0. No SLSA level is claimed.

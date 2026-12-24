@@ -1,7 +1,8 @@
 # E0: unsigned release baseline
 
-**Status: local prototype. The GitHub workflow and release path have not been
-run or validated.** This synthetic experiment is not an authentication system.
+**Status: E0 has been exercised locally and through one GitHub release.** See
+[the observed results](results/e0-github.md) for evidence and outstanding
+gaps. This synthetic experiment is not an authentication system.
 Its ZIP and inventory are unsigned: anyone able to replace both can make the
 checks pass. No signer, provenance, freshness or safe content is established.
 
@@ -35,20 +36,17 @@ modification of its input files; it is a lab tool, not a hardened installer.
 It rejects links, explicit ZIP directory entries and unsupported compression.
 Failures exit nonzero and do not install a destination.
 
-## Planned GitHub flow
+## GitHub flow
 
-After resolving public identity disclosure and reviewing the repository
-settings, the workflow builds and runs tests, then a separate server job
+The workflow builds and runs tests, then a separate server job
 verifies the package. Only a `v1.0.0` tag initiates publication: a publishing
 job stages a draft, downloads and compares its assets, verifies them again,
 then publishes; a clean consumer job downloads and verifies the release.
 The workflow records whether GitHub reports the release immutable. It does
 not enable immutability and must not be described as doing so.
 
-This design has not yet been exercised on GitHub. Verify every job, the
-tag-to-commit binding, permissions, GitHub's immutability setting, and
-duplicate-version rejection on the real repository before calling E0
-complete. If publication fails after draft creation, leave the draft
+The observed run and duplicate-release rejection are documented separately.
+If publication fails after draft creation, leave the draft
 unpublished and investigate; do not silently overwrite an existing version.
 Workflow logs and release metadata are public when the repository is public.
 
@@ -61,5 +59,7 @@ An attacker who can replace both is deliberately accepted in this experiment.
 Later experiments must supply and independently provision an actual trust root.
 The workflow's build metadata, test report and documentation are also unsigned
 and are published for observation, not as authenticated evidence.
+GitHub documents an automatically generated release attestation for immutable
+releases; E0 does not verify it or treat it as package provenance.
 
 See [the E0 playbook](docs/e0-playbook.md) for operation and failure handling.

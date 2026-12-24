@@ -1,6 +1,7 @@
 # Attestation and provenance experiment plan
 
-Status: **planned, not implemented or validated**. Updated: 2026-12-24.
+Status: E0 exercised end to end; E1-E9 remain planned. See the lab's E0
+results for verified behavior and remaining gaps. Updated: 2026-12-24.
 
 ## 1. Objective and boundaries
 
@@ -14,8 +15,7 @@ production integration.
 Work one use case at a time, keeping the dataset and test harness comparable.
 Start with GitHub Releases; add other distribution options only in their own
 experiments. Use the public `ai-primitives-attestations` organization if and
-when the first public experiment is ready. It currently has no public
-repositories. Do not copy internal documents, production URLs, source code,
+when a public experiment is ready. Do not copy internal documents, production URLs, source code,
 secrets, actual customer data or personal details into the public organization.
 GitHub activity, commits, workflows, release metadata, and public transparency
 records can expose account or identity information even if files contain none:
