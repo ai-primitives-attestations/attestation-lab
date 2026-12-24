@@ -27,12 +27,12 @@ is a bootstrap assumption, not an independent verification of Cosign.
 Run in a directory where `e1-client` does not exist:
 
 ```sh
-git clone --branch e1-v1.0.0 --depth 1 \
+git clone --branch e1-v1.0.1 --depth 1 \
   https://github.com/ai-primitives-attestations/attestation-lab.git e1-client
 cd e1-client
 bash scripts/install-e1-cosign.sh tools
 mkdir downloaded
-gh release download e1-v1.0.0 \
+gh release download e1-v1.0.1 \
   --repo ai-primitives-attestations/attestation-lab \
   --pattern synthetic-collection-1.0.0.zip \
   --pattern synthetic-collection-1.0.0.zip.sigstore.json \

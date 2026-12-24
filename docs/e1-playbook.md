@@ -31,6 +31,9 @@ signs the ZIP and inventory, stages a draft and dispatches a separate server
 gate. The gate and client run on GitHub; the private key stays local. Review
 the workflow run, release immutability and test results. A failed draft
 remains unpublished; investigate rather than silently replacing a version.
+The server-gate job has contents-write permission because GitHub draft releases
+are not visible to read-only tokens; this increases the gate's authority and
+is an explicit limitation of this experimental GitHub-hosted design.
 
 ## Rotation, compromise and recovery
 

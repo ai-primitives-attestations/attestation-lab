@@ -9,7 +9,7 @@ fi
 signing_password="$COSIGN_PASSWORD"
 unset COSIGN_PASSWORD
 repo=ai-primitives-attestations/attestation-lab
-tag=e1-v1.0.0
+tag=e1-v1.0.1
 run_id="$1"
 private_key="$2"
 cosign="$3"
@@ -25,11 +25,9 @@ test -z "$(git status --porcelain --untracked-files=no)"
 gh run view "$run_id" --repo "$repo" --json status,conclusion,headSha,headBranch,event,workflowName |
   jq -e --arg sha "$tag_commit" --arg tag "$tag" \
     '.status == "completed" and .conclusion == "success" and .headSha == $sha and .headBranch == $tag and .event == "push" and .workflowName == "E1 key-based signing"' > /dev/null
-if response="$(gh api "repos/$repo/releases/tags/$tag" 2>&1)"; then
-  echo "Release already exists; refusing to overwrite." >&2
-  exit 1
-elif [[ "$response" != *"HTTP 404"* ]]; then
-  echo "Release lookup failed; refusing to stage." >&2
+if ! gh api --paginate --slurp "repos/$repo/releases?per_page=100" |
+  jq -e --arg tag "$tag" '[.[][] | select(.tag_name == $tag)] | length == 0' > /dev/null; then
+  echo "Release lookup failed or release already exists; refusing to stage." >&2
   exit 1
 fi
 

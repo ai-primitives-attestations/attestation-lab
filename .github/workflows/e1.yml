@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: [e1-v1.0.0]
+    tags: [e1-v1.0.1]
   workflow_dispatch:
 
 permissions:
@@ -49,9 +49,11 @@ jobs:
           if-no-files-found: error
 
   server-gate:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/tags/e1-v1.0.0'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/tags/e1-v1.0.1'
     needs: build-and-test
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -71,7 +73,7 @@ jobs:
       - name: Download draft and compare its contents
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq .draft)" = true
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
           mkdir -p out/draft
           gh release download "$GITHUB_REF_NAME" --dir out/draft
           printf '%s\n' build-info.json e1-playbook.md e1-results.json inventory.json \
@@ -125,7 +127,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq .draft)" = true
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
           mkdir -p out/current
           gh release download "$GITHUB_REF_NAME" --dir out/current
           diff -r out/draft out/current
