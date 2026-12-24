@@ -69,6 +69,40 @@ reported zero configured repository custom properties included in OIDC
 tokens. This is a point-in-time observation and must be checked again before
 signing. No dedicated automation-actor variable was configured.
 
+## Preparing the GitHub App route
+
+1. Register a user-managed GitHub App with a non-personal public name and
+   profile suitable for the public lab. Install it **only** on the lab
+   repository, with repository Actions read and write permission for workflow
+   dispatch and the required default Metadata read permission. Do not grant
+   Contents write merely to run the actor probe. Disable webhooks if they are
+   not needed. GitHub organization policy may require administrator approval.
+2. Keep the App private key and installation token in an operator-controlled
+   secure environment. Do not paste them into chat, repository files, logs,
+   command arguments or workflow inputs. Installation access tokens expire;
+   create one as documented by GitHub and limit its repository access and
+   permissions where supported.
+3. Use the App installation token, **not** an App acting on behalf of a user,
+   to send `workflow_dispatch` to
+   `repos/ai-primitives-attestations/attestation-lab/actions/workflows/e3-actor-probe.yml/dispatches`.
+   The request body must specify `ref` as `main` and `inputs.expected_actor`
+   as the App's expected `<app-slug>[bot]` login. Supply authentication
+   through the operator's secure client, never through an exposed command
+   argument. The App must be installed before obtaining its installation token.
+4. Inspect the probe's workflow result. It compares both actor fields to the
+   expected bot login without printing those fields. It has no repository
+   permissions, checks out no code and does not request OIDC or create an
+   attestation. If it fails, do not proceed to signing; investigate attribution
+   and permissions. A successful probe is evidence of this run's attribution,
+   not a guarantee of anonymity or future configuration.
+5. After a successful probe and privacy review, configure the approved bot as
+   `E3_AUTOMATION_ACTOR` and apply the same check to the future attesting
+   workflow. Protect the variable and workflow from unauthorized changes.
+   The probe alone does not set the variable or publish anything.
+
+The probe workflow exists to make the actor check possible; an App installation
+and a successful App-triggered run have not yet been established.
+
 ## Proposed experiment
 
 - Build the existing inert ZIP twice, compare bytes and inventory, and
@@ -111,6 +145,7 @@ behavior and the ability to reproduce builds remain to be tested.
 - [GitHub: OIDC token claims](https://docs.github.com/en/actions/reference/security/oidc)
 - [GitHub: authenticating as an App installation](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation)
 - [GitHub: workflow dispatch API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
+- [GitHub: App permissions for API endpoints](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps)
 - [GitHub CLI: attestation verification](https://cli.github.com/manual/gh_attestation_verify)
 - [GitHub: offline attestation verification](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/verify-attestations-offline)
 - [actions/attest v4.2.2](https://github.com/actions/attest/tree/1e69f48acb82d1966a394da916b4c1698aa569d6)
