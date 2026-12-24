@@ -1,7 +1,8 @@
 # Attestation and provenance experiment plan
 
 Status: E0 exercised end to end once; E1 evaluated over three runs with
-mandatory-policy gaps; E2-E9 remain planned. See the lab's results for
+mandatory-policy gaps; E2 has a local feasibility test but no release flow;
+E3-E9 remain planned. See the lab's results for
 verified behavior and remaining gaps. Updated: 2026-12-24.
 
 ## 1. Objective and boundaries
@@ -201,7 +202,9 @@ metadata.
 - **E2:** Sign the ZIP with Cosign keyless in a trusted GitHub workflow; retain
   its Sigstore bundle and constrain the exact certificate identity and issuer.
   Verify the inclusion evidence actually supported by the pinned tool and
-  inspect what identity metadata is public before any signing.
+  inspect what identity metadata is public before any signing. The selected
+  privacy-preserving variant uses a synthetic local issuer, not GitHub OIDC;
+  its local feasibility test does not yet satisfy the release-flow requirement.
 - **E3:** Use GitHub's artifact-attestation action with the minimum permissions
   needed. Verify using `gh attestation verify` scoped to the repository and
   signer workflow, plus source constraints supported by the pinned CLI. Retain
