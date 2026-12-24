@@ -41,7 +41,12 @@ is an explicit limitation of this experimental GitHub-hosted design.
 The dedicated `e1-v1.0.4-negative` tag is reserved for a malformed-signature
 draft gate test. Its workflow explicitly disables publication even if the
 gate unexpectedly accepts the draft. It is not a release or a client
-verification target.
+verification target. For that test, the draft contained the tagged CI build,
+the valid inventory signature from e1-v1.0.3, and a deliberately malformed
+ZIP signature bundle. Confirm that the gate fails specifically at signature
+verification, that publication and consumer jobs are skipped, and that the
+draft remains unpublished. A new test requires a new explicitly guarded tag;
+do not overwrite the retained draft.
 
 ## Rotation, compromise and recovery
 

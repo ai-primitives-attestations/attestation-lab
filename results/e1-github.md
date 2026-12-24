@@ -30,9 +30,10 @@ matrix remain outstanding; these observations are not a completed comparison.
   cases run under two simulated roles, not 24 distinct attack scenarios.
   The server and consumer reports are workflow artifacts; the tagged-build
   report is a release asset. Two earlier local test runs also passed.
-- Subsequent local tests added truncated-evidence and retired-key-policy cases
-  for both simulated roles: 28/28 outcomes passed. These added cases were not
-  part of the three tagged release runs.
+- Subsequent tests added truncated-evidence and retired-key-policy cases for
+  both simulated roles: 28/28 outcomes passed locally and in a
+  [main-branch CI run](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51614907613).
+  These added cases were not part of the three tagged release runs.
 - Cases include changed or jointly replaced ZIP and inventory, missing,
   malformed or swapped signatures, wrong key or fingerprint, a signed unsafe
   archive and test-key rotation. These are isolated verifier tests; they do
@@ -47,6 +48,12 @@ matrix remain outstanding; these observations are not a completed comparison.
   failed closed because the release-by-tag REST endpoint does not return
   drafts. Nothing was published in that attempt. The workflow was corrected
   and a new tag used; the failed draft remains unpublished.
+- An [intentional negative draft run](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51615119668)
+  used a malformed ZIP signature bundle. The actual server-gate verification
+  failed with `signature verification failed`; publication and consumer jobs
+  were skipped and the draft remains unpublished. Publication was also
+  explicitly disabled for this negative-test tag as an independent safeguard,
+  so this run alone does not isolate the gate as the only publication barrier.
 
 ## Observed tradeoffs and gaps
 
@@ -98,7 +105,6 @@ The hosted jobs simulate server and client
 roles; they are not a production registry or hardened installer. No SLSA level
 is claimed.
 
-Before calling E1 complete, exercise signature rejection at a real draft
-publication boundary, evaluate moved-tag and release-asset protections, and
-document the applicable lifecycle and rollback limitations against the full
-test matrix. Do not reuse the one-off test key in production.
+Before calling E1 complete, evaluate moved-tag and release-asset protections
+and document the applicable lifecycle and rollback limitations against the
+full test matrix. Do not reuse the one-off test key in production.
