@@ -1,0 +1,9 @@
+{
+  "id": "synthetic-collection",
+  "version": "1.0.0",
+  "description": "Inert fixtures for an attestation experiment.",
+  "items": [
+    "prompts/example.prompt.md",
+    "instructions/example.instructions.md"
+  ]
+}

@@ -1,0 +1,133 @@
+name: E0 unsigned baseline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: [v1.0.0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Record tool versions
+        run: |
+          python3 --version
+          git --version
+      - name: Run local server and consumer cases
+        run: python3 tests/test_e0.py --report out/results.json
+      - name: Build release fixture
+        run: python3 e0.py build --source fixtures/collection --output out/bundle
+      - name: Record unsigned build metadata
+        run: |
+          python3 -c 'import json, os, platform; print(json.dumps({"authenticated": False, "commit": os.environ["GITHUB_SHA"], "run_id": os.environ["GITHUB_RUN_ID"], "python": platform.python_version()}, indent=2))' > out/build-info.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e0-built
+          path: |
+            out/bundle/
+            out/results.json
+            out/build-info.json
+          if-no-files-found: error
+
+  server-gate:
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: e0-built
+          path: out
+      - name: Verify before publication
+        run: |
+          python3 e0.py verify \
+            --archive out/bundle/synthetic-collection-1.0.0.zip \
+            --inventory out/bundle/inventory.json \
+            --destination out/server-extracted
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e0-gated
+          path: |
+            out/bundle/
+            out/results.json
+            out/build-info.json
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/tags/v1.0.0'
+    needs: server-gate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: e0-gated
+          path: out
+      - name: Create and verify draft before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if response="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" 2>&1)"; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          elif [[ "$response" != *"HTTP 404"* ]]; then
+            echo "Release lookup failed; refusing to publish." >&2
+            exit 1
+          fi
+          tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
+          if [ "$tag_commit" != "$GITHUB_SHA" ]; then
+            echo "Release tag no longer points to the built commit." >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "E0 unsigned baseline" \
+            --notes "Unsigned synthetic control. The inventory does not establish authenticity or provenance." \
+            out/bundle/synthetic-collection-1.0.0.zip out/bundle/inventory.json \
+            out/results.json out/build-info.json README.md docs/e0-playbook.md
+          mkdir -p out/draft
+          gh release download "$GITHUB_REF_NAME" --dir out/draft
+          cmp out/bundle/synthetic-collection-1.0.0.zip out/draft/synthetic-collection-1.0.0.zip
+          cmp out/bundle/inventory.json out/draft/inventory.json
+          cmp out/results.json out/draft/results.json
+          cmp out/build-info.json out/draft/build-info.json
+          cmp README.md out/draft/README.md
+          cmp docs/e0-playbook.md out/draft/e0-playbook.md
+          python3 e0.py verify --archive out/draft/synthetic-collection-1.0.0.zip \
+            --inventory out/draft/inventory.json --destination out/draft-extracted
+          tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
+          if [ "$tag_commit" != "$GITHUB_SHA" ]; then
+            echo "Release tag moved before publication." >&2
+            exit 1
+          fi
+          gh release edit "$GITHUB_REF_NAME" --draft=false
+      - name: Report release immutability
+        run: |
+          immutable="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq '.immutable // false')"
+          echo "GitHub release immutable: $immutable" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$immutable" != true ]; then
+            echo "Release is mutable; treat this as an explicit protection gap." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  consumer:
+    needs: publish
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download published release and verify independently
+        run: |
+          mkdir -p out/download
+          gh release download "$GITHUB_REF_NAME" --dir out/download
+          python3 e0.py verify --archive out/download/synthetic-collection-1.0.0.zip \
+            --inventory out/download/inventory.json --destination out/client-extracted
