@@ -1,7 +1,8 @@
 # Attestation and provenance experiment plan
 
-Status: E0 exercised end to end; E1-E9 remain planned. See the lab's E0
-results for verified behavior and remaining gaps. Updated: 2026-12-24.
+Status: E0 and E1 each exercised end to end once; E1 still needs repetitions
+and additional checks, and E2-E9 remain planned. See the lab's results for
+verified behavior and remaining gaps. Updated: 2026-12-24.
 
 ## 1. Objective and boundaries
 

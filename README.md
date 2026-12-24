@@ -3,6 +3,12 @@
 - [E0: unsigned release baseline](docs/e0-release-notes.md)
 - [E1: self-managed Cosign signing](docs/e1-release-notes.md)
 
+## E1: self-managed Cosign signing
+
+One CI-to-release and independent-client run passed. See the
+[E1 findings](results/e1-github.md) for evidence, trust assumptions and
+outstanding repetitions. A signature is not provenance or content safety.
+
 ## E0: unsigned release baseline
 
 **Status: E0 has been exercised locally and through one GitHub release.** See
