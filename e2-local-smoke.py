@@ -80,6 +80,21 @@ def wait(url, processes, root):
     raise RuntimeError(f"service did not become ready: {url}")
 
 
+def stop_services(processes, timeout=20):
+    forced = []
+    for _, process in reversed(processes):
+        if process.poll() is None:
+            process.terminate()
+    for name, process in reversed(processes):
+        try:
+            process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=10)
+            forced.append(name)
+    return forced
+
+
 def main(args):
     bin_dir = args.tools_dir.resolve(strict=True)
     cosign = args.cosign.resolve(strict=True)
@@ -362,12 +377,12 @@ def main(args):
                 ("truncated bundle", {"evidence": "truncated.json"}, "trusted-root only supported"),
             ]
             outcomes = []
+            forced_shutdown = []
             for role in ("server", "client"):
                 if role == "client":
-                    for _, process in reversed(processes):
-                        process.terminate()
-                    for _, process in reversed(processes):
-                        process.wait(timeout=20)
+                    forced_shutdown = stop_services(processes)
+                    if forced_shutdown:
+                        print("WARNING: forcibly stopped unresponsive test services:", ", ".join(forced_shutdown))
                     server.shutdown()
                     server_stopped = True
                 for label, kwargs, expected_error in cases:
@@ -404,7 +419,8 @@ def main(args):
             if export_dir is not None:
                 write(root / "e2-isolated-results.json", json.dumps({
                     "experiment": "E2", "identity": "synthetic-local",
-                    "services_stopped_before_client": True, "results": outcomes,
+                    "services_stopped_before_client": True,
+                    "forced_service_shutdown": forced_shutdown, "results": outcomes,
                 }, indent=2) + "\n")
                 public_names = ["trusted-root.json", "e2-isolated-results.json"]
                 for name in artifact_names:
@@ -424,13 +440,13 @@ def main(args):
                 print("PASS: exported synthetic package, bundles and public trust root")
                 print("Trust-root SHA-256:", hashlib.sha256(public_data["trusted-root.json"]).hexdigest())
         finally:
-            for _, process in reversed(processes):
-                if process.poll() is None:
-                    process.terminate()
-            for _, process in reversed(processes):
-                process.wait(timeout=20)
-            if not server_stopped:
-                server.shutdown()
+            try:
+                forced = stop_services(processes)
+                if forced:
+                    print("WARNING: forcibly stopped unresponsive test services:", ", ".join(forced))
+            finally:
+                if not server_stopped:
+                    server.shutdown()
 
 
 if __name__ == "__main__":

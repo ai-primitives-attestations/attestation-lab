@@ -7,6 +7,8 @@ network namespace. Its host filesystem is not sandboxed. Private test material
 stays in a private temporary directory and is deleted afterward; secure erasure
 is not established. The local timestamp uses the host clock without independent
 NTP monitoring. These services and their trust root are not production-ready.
+If a test service does not terminate promptly, the harness forcibly stops that
+specific process and records the event in the isolated-results report.
 
 ## Prepare and sign
 

@@ -6,11 +6,12 @@
 
 ## E2: isolated keyless feasibility
 
-A preliminary local-only test exercises a synthetic OIDC issuer, Fulcio,
-certificate transparency, Rekor, a timestamp authority and Cosign. It is not
-an E2 release or a test of GitHub's OIDC identity. See the
-[feasibility results](results/e2-local-feasibility.md) for reproduction,
-observations and remaining work.
+Two synthetic releases have passed their GitHub server and fresh-download
+client checks. The local signer uses a synthetic OIDC issuer, Fulcio,
+certificate transparency, Rekor, a timestamp authority and Cosign; it does
+not test GitHub's OIDC identity. Evaluation is ongoing. See the
+[feasibility results](results/e2-local-feasibility.md) and
+[release instructions](docs/e2-release-notes.md).
 
 ## E1: self-managed Cosign signing
 

@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: [e2-v1.0.1, e2-v1.0.2, e2-v1.0.3, e2-v1.0.4-negative]
+    tags: [e2-v1.0.1, e2-v1.0.2, e2-v1.0.3, e2-v1.0.4-negative, e2-v1.0.5]
   workflow_dispatch:
     inputs:
       trust_root_sha256:
@@ -23,7 +23,7 @@ jobs:
       - name: Show client verification instructions
         run: |
           case "$GITHUB_REF" in
-            refs/tags/e2-v1.0.1|refs/tags/e2-v1.0.2|refs/tags/e2-v1.0.3)
+            refs/tags/e2-v1.0.1|refs/tags/e2-v1.0.2|refs/tags/e2-v1.0.3|refs/tags/e2-v1.0.5)
               sed "s/e2-v1.0.1/$GITHUB_REF_NAME/g" docs/e2-release-notes.md >> "$GITHUB_STEP_SUMMARY"
               ;;
             refs/tags/e2-v1.0.4-negative)
@@ -33,6 +33,8 @@ jobs:
           esac
       - name: Test archive policies
         run: python3 tests/test_e0.py --report out/e2-build-results.json
+      - name: Test local-service cleanup
+        run: python3 tests/test_e2_lifecycle.py
       - name: Build and compare clean artifacts
         run: |
           python3 e0.py build --source fixtures/collection --output out/first
@@ -53,7 +55,7 @@ jobs:
           if-no-files-found: error
 
   server-gate:
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/tags/e2-v1.0.1' || github.ref == 'refs/tags/e2-v1.0.2' || github.ref == 'refs/tags/e2-v1.0.3' || github.ref == 'refs/tags/e2-v1.0.4-negative')
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/tags/e2-v1.0.1' || github.ref == 'refs/tags/e2-v1.0.2' || github.ref == 'refs/tags/e2-v1.0.3' || github.ref == 'refs/tags/e2-v1.0.4-negative' || github.ref == 'refs/tags/e2-v1.0.5')
     needs: build-and-test
     runs-on: ubuntu-24.04
     permissions:
@@ -108,7 +110,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: github.ref == 'refs/tags/e2-v1.0.1' || github.ref == 'refs/tags/e2-v1.0.2' || github.ref == 'refs/tags/e2-v1.0.3'
+    if: github.ref == 'refs/tags/e2-v1.0.1' || github.ref == 'refs/tags/e2-v1.0.2' || github.ref == 'refs/tags/e2-v1.0.3' || github.ref == 'refs/tags/e2-v1.0.5'
     needs: server-gate
     runs-on: ubuntu-24.04
     permissions:

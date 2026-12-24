@@ -14,7 +14,7 @@ ct_sha256="$5"
 work="$6"
 
 case "$tag" in
-  e2-v1.0.1|e2-v1.0.2|e2-v1.0.3) ;;
+  e2-v1.0.1|e2-v1.0.2|e2-v1.0.3|e2-v1.0.5) ;;
   *) echo "Unsupported E2 release tag." >&2; exit 2 ;;
 esac
 if [ -e "$work" ] || [ -L "$work" ]; then

@@ -1,9 +1,9 @@
 # E2: isolated keyless feasibility
 
-**Status: preliminary local feasibility, not a completed E2 experiment.**
-The E2 release workflow has been implemented but not yet exercised; no
-independent consumer deployment or production identity validation is
-established. No SLSA level is claimed.
+**Status: initial feasibility findings; overall E2 evaluation is ongoing.**
+Two E2 releases have passed their GitHub server and fresh-download client
+jobs. Production identity validation and a separately authenticated consumer
+trust channel are not established. No SLSA level is claimed.
 
 ## What was exercised
 
@@ -109,10 +109,10 @@ public evidence and a results report after offline verification.
 
 ## Remaining work
 
-Exercise the local-signing-to-GitHub handoff, draft server gate, publication
-and fresh-download client verification; retain public-safe evidence and
-measure the complete flow. The separately authenticated consumer trust
-channel remains an external assumption. Add the remaining applicable shared
-policy cases, including rollback, trust rotation and post-gate substitution.
-Record unresolved security assumptions and operational effort before
-deciding whether the stack meets the mandatory policy.
+Complete the release repetitions and assess the local-signing-to-GitHub
+handoff, draft gate, publication, fresh-download verification and timings.
+The separately authenticated consumer trust channel remains an external
+assumption. Assess remaining shared policy cases, including rollback, trust
+rotation and post-gate substitution. Record unresolved security assumptions
+and operational effort before deciding whether the stack meets the mandatory
+policy.
