@@ -1,0 +1,77 @@
+{
+  "experiment": "E2",
+  "evaluated_at": "2026-12-24",
+  "overall": "gaps",
+  "scope": "Synthetic local identity; GitHub release flow; not a production assessment",
+  "release_runs": [
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51629721092",
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51630183882",
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51630973069"
+  ],
+  "criteria": [
+    {
+      "case": "signature-identity-transparency-and-extraction",
+      "status": "pass",
+      "evidence": "Three isolated signer runs each recorded 28 expected outcomes across two simulated roles; separate GitHub server and client jobs passed.",
+      "limitations": "Synthetic issuer and identity; no real GitHub OIDC, CT inclusion, independent witness or global consistency monitoring."
+    },
+    {
+      "case": "malformed-evidence-at-draft-gate",
+      "status": "pass",
+      "evidence": "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51630543357",
+      "limitations": "Publication was independently disabled for this negative-test tag."
+    },
+    {
+      "case": "post-gate-client-substitution",
+      "status": "pass",
+      "evidence": "A locally modified copy of the published e2-v1.0.1 ZIP failed signature verification before extraction."
+    },
+    {
+      "case": "root-retirement",
+      "status": "pass",
+      "evidence": "Old evidence was accepted with its old root; manually pinning the new root rejected the old root and the old evidence.",
+      "limitations": "This was a manual policy change, not automatic revocation or a minimum-version policy."
+    },
+    {
+      "case": "immutable-release",
+      "status": "observed",
+      "evidence": "The GitHub API reported all three published E2 releases immutable.",
+      "limitations": "No E2-specific release mutation or tag-move probe was performed."
+    },
+    {
+      "case": "rollback-and-version-binding",
+      "status": "gap",
+      "evidence": "Still-trusted old evidence was accepted; no trusted minimum-version input or tag binding exists. ZIP bytes were identical."
+    },
+    {
+      "case": "github-workload-identity-and-build-provenance",
+      "status": "gap",
+      "evidence": "The local issuer is synthetic; signatures do not authenticate a real GitHub identity, source commit, workflow or build metadata."
+    },
+    {
+      "case": "independent-root-provisioning",
+      "status": "gap",
+      "evidence": "The workflow input and published release are not independent authenticated channels."
+    },
+    {
+      "case": "automatic-revocation-and-compromise-recovery",
+      "status": "gap",
+      "evidence": "No automatic offline policy update or revocation mechanism is implemented."
+    },
+    {
+      "case": "content-safety",
+      "status": "gap",
+      "evidence": "Tested unsafe archive paths are rejected, but authenticated content is not necessarily safe or authorized."
+    },
+    {
+      "case": "online-outage-and-recovery",
+      "status": "untested",
+      "evidence": "Offline verification with provisioned material was exercised; a full online outage and recovery scenario was not."
+    },
+    {
+      "case": "in-toto-multistep",
+      "status": "not-applicable",
+      "evidence": "Layout and step-link verification are reserved for E5."
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 # E2: isolated keyless feasibility
 
-**Status: initial feasibility findings; overall E2 evaluation is ongoing.**
-Two E2 releases have passed their GitHub server and fresh-download client
-jobs. Production identity validation and a separately authenticated consumer
-trust channel are not established. No SLSA level is claimed.
+**Status: initial feasibility findings; see the [GitHub results](e2-github.md)
+for the completed synthetic release evaluation.** Three E2 releases passed
+their GitHub server and fresh-download client jobs. Production identity
+validation and a separately authenticated consumer trust channel are not
+established. No SLSA level is claimed.
 
 ## What was exercised
 
@@ -109,10 +110,7 @@ public evidence and a results report after offline verification.
 
 ## Remaining work
 
-Complete the release repetitions and assess the local-signing-to-GitHub
-handoff, draft gate, publication, fresh-download verification and timings.
-The separately authenticated consumer trust channel remains an external
-assumption. Assess remaining shared policy cases, including rollback, trust
-rotation and post-gate substitution. Record unresolved security assumptions
-and operational effort before deciding whether the stack meets the mandatory
-policy.
+The [GitHub results](e2-github.md) assess the release handoff, draft gate,
+publication, client checks, timing, rollback gap, root retirement and
+post-gate substitution. Independent consumer trust provisioning remains an
+external assumption, and the stack does not meet the mandatory policy.
