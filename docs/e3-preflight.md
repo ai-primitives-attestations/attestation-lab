@@ -89,6 +89,17 @@ signing. No dedicated automation-actor variable was configured.
    as the App's expected `<app-slug>[bot]` login. Supply authentication
    through the operator's secure client, never through an exposed command
    argument. The App must be installed before obtaining its installation token.
+   For example, with the installation token already supplied securely to
+   `gh` and HTTP debugging disabled:
+
+   ```sh
+   gh api --method POST \
+     repos/ai-primitives-attestations/attestation-lab/actions/workflows/e3-actor-probe.yml/dispatches \
+     -f ref=main -f 'inputs[expected_actor]=<app-slug>[bot]'
+   ```
+
+   Replace the placeholder with the non-personal App bot login. Do not put
+   the installation token in this command or the shell history.
 4. Inspect the probe's workflow result. It compares both actor fields to the
    expected bot login without printing those fields. It has no repository
    permissions, checks out no code and does not request OIDC or create an
