@@ -5,6 +5,31 @@ created, and GitHub-native provenance verification has not yet been tested.
 The [experiment plan](../experiment-plan.md) defines the full release and
 verification matrix.
 
+## Which identity is needed?
+
+There are two distinct identities:
+
+- The **triggering actor** starts the GitHub Actions run. Its public run
+  record can identify that account. The proposed privacy gate restricts this
+  actor to an approved non-personal identity.
+- The **signing identity** is the GitHub Actions workflow identity asserted
+  through GitHub OIDC and certified by Sigstore. An App or account that
+  triggers the run is not itself the workflow signing certificate.
+
+Possible triggering actors include:
+
+| Option | What it means | E3 consequence |
+|---|---|---|
+| Existing GitHub user login | The account already used for repository operations dispatches the run. | Technically plausible, but the public run can link back to that user. It is not suitable for the chosen non-personal-actor policy unless independently confirmed to be an appropriate non-personal automation account. |
+| Dedicated automation user | A separate GitHub user account is operated for the lab. | Its non-personal status and public profile/history require review; its credentials remain with the operator. |
+| GitHub App installation | An installed app uses an installation token to call the workflow-dispatch API. GitHub attributes installation API requests to the app. | The endpoint supports GitHub Apps. Confirm installation scope and least-privilege Actions permissions, and **test the resulting actor and triggering actor without requesting OIDC** before enabling signing; actual attribution has not been tested here. |
+
+These are options, not a requirement to create both an account and an App.
+An App can have administrators and linked activity, so it does not guarantee
+anonymity. A workflow's built-in `GITHUB_TOKEN` is a separate, short-lived
+job credential; it is not the GitHub OIDC signing identity and does not by
+itself prove who initiated the run.
+
 ## Privacy gate
 
 GitHub says that attestations from public repositories use the public Sigstore
@@ -84,6 +109,8 @@ behavior and the ability to reproduce builds remain to be tested.
 
 - [GitHub: artifact attestations and public transparency](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 - [GitHub: OIDC token claims](https://docs.github.com/en/actions/reference/security/oidc)
+- [GitHub: authenticating as an App installation](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation)
+- [GitHub: workflow dispatch API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
 - [GitHub CLI: attestation verification](https://cli.github.com/manual/gh_attestation_verify)
 - [GitHub: offline attestation verification](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/verify-attestations-offline)
 - [actions/attest v4.2.2](https://github.com/actions/attest/tree/1e69f48acb82d1966a394da916b4c1698aa569d6)
