@@ -5,6 +5,13 @@
 - [E2: isolated keyless feasibility](results/e2-local-feasibility.md)
 - [E3: GitHub provenance privacy preflight](docs/e3-preflight.md)
 
+## E3: GitHub provenance preparation
+
+The [App actor probe](docs/e3-preflight.md) passed without signing. A guarded
+workflow and preliminary verifier are prepared, but no E3 attestation or
+release has been exercised. See the [playbook](docs/e3-playbook.md) and
+[verifier feasibility findings](results/e3-verifier-feasibility.md).
+
 ## E2: isolated keyless feasibility
 
 Three synthetic releases have passed their GitHub server and fresh-download

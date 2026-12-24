@@ -1,7 +1,8 @@
 # E3: GitHub provenance preflight
 
 Status: research and preparation only. No E3 attestation or release has been
-created, and GitHub-native provenance verification has not yet been tested.
+created, and GitHub-native provenance verification for the lab has not yet
+been tested.
 The [experiment plan](../experiment-plan.md) defines the full release and
 verification matrix.
 
@@ -49,8 +50,8 @@ free of personal information. Before issuing a token or attestation:
    to this lab or record them in the repository.
 2. The operator supplies the independently approved actor as the repository
    configuration variable `E3_AUTOMATION_ACTOR`. A prospective attesting job
-   must fail closed before requesting an OIDC token unless both the workflow actor and the
-   triggering actor match that configured identity. Test missing and
+   must fail closed before requesting an OIDC token unless both the workflow
+   actor and the triggering actor match that configured identity. Test missing and
    mismatched configuration without issuing a token.
 3. Use a manually dispatched, explicitly approved tag and synthetic fixture.
    Do not attest pull requests, automatic branch builds or unreviewed refs.
@@ -166,6 +167,17 @@ bundle options. Offline bundle verification compares historical repository
 names; GitHub recommends separately checking the certificate's immutable
 repository ID. Root provisioning, freshness, revocation, actual verifier
 behavior and the ability to reproduce builds remain to be tested.
+See the [preliminary verifier findings](../results/e3-verifier-feasibility.md)
+for limited interoperability and local orchestration results.
+
+The pinned action's source and its lockfile-pinned `@actions/attest` 3.2.0
+package were inspected for provenance and signing behavior. The package
+archive matched the lockfile integrity value. The predicate generator
+includes the repository, ref, workflow, commit and a run URL; the action
+also logs the generated certificate. This review did not prove that the
+bundled distribution exactly matches the source or identify all data
+retained by external services. The [playbook](e3-playbook.md) records the
+remaining release and privacy gates.
 
 ## References
 
