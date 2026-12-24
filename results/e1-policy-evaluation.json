@@ -1,0 +1,88 @@
+{
+  "experiment": "E1",
+  "evaluated_at": "2026-12-24",
+  "overall": "gaps",
+  "scope": "Synthetic lab evaluation; not a production security assessment",
+  "release_runs": [
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51610261270",
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51613946049",
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51613946079"
+  ],
+  "criteria": [
+    {
+      "case": "signature-and-extraction-matrix",
+      "status": "pass",
+      "evidence": "Each release run recorded 24 expected server/client outcomes; later local and main-branch CI tests recorded 28, including truncated evidence and retired-key rejection.",
+      "limitations": "The expanded tests were not in the original three releases."
+    },
+    {
+      "case": "invalid-signature-at-draft-gate",
+      "status": "pass",
+      "evidence": "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51615119668",
+      "limitations": "Publication was independently disabled for this negative-test tag."
+    },
+    {
+      "case": "post-gate-client-tampering",
+      "status": "pass",
+      "evidence": "A modified e1-v1.0.3 ZIP downloaded after publication was rejected before extraction."
+    },
+    {
+      "case": "immutable-release-asset-replacement",
+      "status": "pass",
+      "evidence": "A clobber attempt on the disposable immutable probe failed with HTTP 422: Cannot delete asset from an immutable release; a fresh download matched the original.",
+      "release": "https://github.com/ai-primitives-attestations/attestation-lab/releases/tag/e1-mutation-probe-1"
+    },
+    {
+      "case": "immutable-release-asset-addition",
+      "status": "pass",
+      "evidence": "An upload to the disposable immutable probe failed with HTTP 422: Cannot upload assets to an immutable release."
+    },
+    {
+      "case": "immutable-release-tag-move",
+      "status": "pass",
+      "evidence": "GitHub rejected a fast-forward move of the disposable release tag with HTTP 422 and Cannot update this protected ref; the same move succeeded for an unassociated control tag, which was then removed.",
+      "limitations": "The precise repository rule producing the rejection was not independently identified."
+    },
+    {
+      "case": "release-notes-immutability",
+      "status": "gap",
+      "evidence": "Editing the disposable release notes succeeded while GitHub continued to report the release immutable and its asset digest unchanged."
+    },
+    {
+      "case": "rollback-and-version-binding",
+      "status": "gap",
+      "evidence": "The current client accepted valid e1-v1.0.1 signed bytes; it has no trusted minimum-version input or tag binding. The older and newer ZIP bytes were identical.",
+      "limitations": "No freshness state, checkpoint, or replay prevention is implemented."
+    },
+    {
+      "case": "source-and-build-provenance",
+      "status": "gap",
+      "evidence": "The ZIP and inventory signatures do not authenticate the source commit, workflow identity, or build metadata."
+    },
+    {
+      "case": "revocation-and-compromise-recovery",
+      "status": "gap",
+      "evidence": "Test key rotation and retired policy rejection passed, but there is no revocation service or automatic offline policy update."
+    },
+    {
+      "case": "content-safety",
+      "status": "gap",
+      "evidence": "The verifier rejects tested unsafe archive paths, but authenticated content is not necessarily safe or authorized."
+    },
+    {
+      "case": "transparency-and-identity",
+      "status": "not-applicable",
+      "evidence": "This self-managed-key scenario intentionally uses no Rekor, Fulcio certificate, or OIDC identity."
+    },
+    {
+      "case": "in-toto-multistep",
+      "status": "not-applicable",
+      "evidence": "An in-toto layout and step link verification are reserved for E5."
+    },
+    {
+      "case": "online-verification-outage",
+      "status": "not-applicable",
+      "evidence": "E1 verification uses pre-provisioned material and intentionally does not require an online transparency service; distribution outages were not tested."
+    }
+  ]
+}

@@ -7,7 +7,7 @@
 
 Three CI-to-release and independent-client runs passed. See the
 [E1 findings](results/e1-github.md) for evidence, trust assumptions and
-outstanding checks. A signature is not provenance or content safety.
+remaining policy gaps. A signature is not provenance or content safety.
 
 ## E0: unsigned release baseline
 

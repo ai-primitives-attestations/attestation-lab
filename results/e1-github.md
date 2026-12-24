@@ -1,8 +1,9 @@
 # E1 GitHub findings
 
 Status: three end-to-end key-based signing runs exercised on 2026-12-24.
-Additional live-boundary and lifecycle checks and parts of the measurement
-matrix remain outstanding; these observations are not a completed comparison.
+The evaluation identified mandatory-policy gaps, so E1 is not sufficient as a
+standalone production policy. Parts of the measurement matrix remain
+outstanding; these observations are not a completed comparison.
 
 ## Evidence
 
@@ -54,6 +55,21 @@ matrix remain outstanding; these observations are not a completed comparison.
   were skipped and the draft remains unpublished. Publication was also
   explicitly disabled for this negative-test tag as an independent safeguard,
   so this run alone does not isolate the gate as the only publication barrier.
+- In a separate [synthetic immutable-release probe](https://github.com/ai-primitives-attestations/attestation-lab/releases/tag/e1-mutation-probe-1),
+  replacing the existing asset and uploading an additional asset each failed
+  with HTTP 422 and an explicit immutable-release message. A fresh download
+  matched the original 40-byte file. Editing the release notes succeeded while
+  the release was still reported immutable and the asset digest stayed the
+  same: release notes are not protected by this asset immutability check.
+- GitHub rejected a fast-forward move of that release's tag with HTTP 422,
+  saying it could not update a protected ref. The same move succeeded on a
+  separate tag without a release, demonstrating the caller could perform
+  the operation on that control. The control tag was then removed. The precise
+  rule behind the protected-ref rejection was not independently identified.
+- The current client accepted signed bytes downloaded from e1-v1.0.1. It has
+  no trusted minimum-version input or tag binding; the older and newer ZIP
+  bytes were identical. This demonstrates a freshness-policy gap, not a
+  signature failure.
 
 ## Observed tradeoffs and gaps
 
@@ -105,6 +121,7 @@ The hosted jobs simulate server and client
 roles; they are not a production registry or hardened installer. No SLSA level
 is claimed.
 
-Before calling E1 complete, evaluate moved-tag and release-asset protections
-and document the applicable lifecycle and rollback limitations against the
-full test matrix. Do not reuse the one-off test key in production.
+The [machine-readable policy evaluation](e1-policy-evaluation.json) records
+passes, gaps and inapplicable cases against the shared test matrix. Rollback
+prevention, source/build provenance and revocation remain unmet requirements,
+not passing checks. Do not reuse the one-off test key in production.
