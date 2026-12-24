@@ -5,9 +5,9 @@
 
 ## E1: self-managed Cosign signing
 
-One CI-to-release and independent-client run passed. See the
+Three CI-to-release and independent-client runs passed. See the
 [E1 findings](results/e1-github.md) for evidence, trust assumptions and
-outstanding repetitions. A signature is not provenance or content safety.
+outstanding checks. A signature is not provenance or content safety.
 
 ## E0: unsigned release baseline
 

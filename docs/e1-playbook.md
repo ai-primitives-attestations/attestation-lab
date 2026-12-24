@@ -38,6 +38,11 @@ The server-gate job has contents-write permission because GitHub draft releases
 are not visible to read-only tokens; this increases the gate's authority and
 is an explicit limitation of this experimental GitHub-hosted design.
 
+The dedicated `e1-v1.0.4-negative` tag is reserved for a malformed-signature
+draft gate test. Its workflow explicitly disables publication even if the
+gate unexpectedly accepts the draft. It is not a release or a client
+verification target.
+
 ## Rotation, compromise and recovery
 
 On suspected compromise, stop trusting the affected fingerprint. Generate a new dedicated key and

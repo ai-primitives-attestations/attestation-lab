@@ -120,6 +120,11 @@ def main():
         shutil.copytree(payload, malformed_bundle)
         (malformed_bundle / "inventory.json.sigstore.json").write_text("{}", encoding="utf-8")
         case("malformed-bundle", malformed_bundle)
+        truncated_bundle = root / "truncated-bundle"
+        shutil.copytree(payload, truncated_bundle)
+        bundle = truncated_bundle / (ARCHIVE + ".sigstore.json")
+        bundle.write_bytes(bundle.read_bytes()[:20])
+        case("truncated-bundle", truncated_bundle)
         swapped = root / "swapped"
         shutil.copytree(payload, swapped)
         shutil.copyfile(swapped / "inventory.json.sigstore.json", swapped / (ARCHIVE + ".sigstore.json"))
@@ -144,6 +149,8 @@ def main():
         case("rotation-unapproved", rotated, key=other_public, reason="public key fingerprint mismatch")
         case("rotation-approved", rotated, key=other_public, approved=fingerprint(other_public),
              expected="accept", reason=None)
+        case("rotation-retired", payload, approved=fingerprint(other_public),
+             reason="public key fingerprint mismatch")
 
     report = {
         "experiment": "E1", "transparency": "not used",

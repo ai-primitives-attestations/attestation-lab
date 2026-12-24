@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: [e1-v1.0.2, e1-v1.0.3]
+    tags: [e1-v1.0.2, e1-v1.0.3, e1-v1.0.4-negative]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,9 @@ jobs:
           case "$GITHUB_REF" in
             refs/tags/e1-v1.0.2|refs/tags/e1-v1.0.3)
               sed "s/e1-v1.0.1/$GITHUB_REF_NAME/g" docs/e1-release-notes.md >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            refs/tags/e1-v1.0.4-negative)
+              echo "E1 negative draft-gate test: no public release is expected." >> "$GITHUB_STEP_SUMMARY"
               ;;
             *) cat docs/e1-release-notes.md >> "$GITHUB_STEP_SUMMARY" ;;
           esac
@@ -55,7 +58,7 @@ jobs:
           if-no-files-found: error
 
   server-gate:
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/tags/e1-v1.0.2' || github.ref == 'refs/tags/e1-v1.0.3')
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/tags/e1-v1.0.2' || github.ref == 'refs/tags/e1-v1.0.3' || github.ref == 'refs/tags/e1-v1.0.4-negative')
     needs: build-and-test
     runs-on: ubuntu-24.04
     permissions:
@@ -109,6 +112,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: github.ref != 'refs/tags/e1-v1.0.4-negative'
     needs: server-gate
     runs-on: ubuntu-24.04
     permissions:
