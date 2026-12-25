@@ -24,6 +24,11 @@ The mirror stores exact producer assets and does not re-sign or repackage them.
 This demonstrates distribution and promotion separation, not independent
 ingest authority.
 
+The [non-signing GitHub workflow](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51825820141)
+passed at commit `097647f2835d24c5bf27670e15c9bb18428a4798`. Its downloaded
+artifact contained 12/12 passing outcomes; it created no release or public
+attestation.
+
 ## Limits
 
 The mirror is a same-host synthetic HTTP service. Promotion signing uses a
