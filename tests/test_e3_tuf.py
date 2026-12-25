@@ -63,11 +63,14 @@ def sign(value, signer):
     return metadata.to_bytes()
 
 
-def repository_files(signers, revision, minimum, expires):
+def repository_files(
+    signers, revision, minimum, expires, *,
+    source_commit=COMMIT, trust_root_sha256=ROOT_SHA256,
+):
     policy = json.dumps({
         "minimum_version": minimum,
-        "source_commit": COMMIT,
-        "trust_root_sha256": ROOT_SHA256,
+        "source_commit": source_commit,
+        "trust_root_sha256": trust_root_sha256,
     }, sort_keys=True).encode()
     targets = Targets(version=revision, expires=expires)
     targets.targets[POLICY_TARGET] = TargetFile.from_data(

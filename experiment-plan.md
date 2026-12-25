@@ -9,7 +9,10 @@ remaining gaps. Updated: 2026-12-25.
 
 An E3 follow-up locally simulates TUF policy distribution, rollback and
 targets-key rotation; it does not establish independent bootstrap or client
-state recovery. See [the findings](results/e3-tuf-local.md).
+state recovery. See [the findings](results/e3-tuf-local.md). A subsequent
+[operator recovery simulation](results/e3-tuf-recovery-local.md) models
+provisioned root and freshness floors but does not establish an independently
+authenticated, fresh operator record or protected storage.
 
 ## 1. Objective and boundaries
 

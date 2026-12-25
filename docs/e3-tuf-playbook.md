@@ -56,9 +56,10 @@ report to the requested path. Its in-memory TUF fetcher has no network
 transport; network isolation of the separately invoked E3 CLI was not tested.
 Do not treat the synthetic keys, test policy or report as production trust.
 
-The non-signing `.github/workflows/e3-tuf.yml` repeats this feasibility check
-on pull requests, pushes to `main` and manual dispatch, and retains its
-machine-readable report as a workflow artifact. It does not publish a release.
+The non-signing `.github/workflows/e3-tuf.yml` is configured to repeat this
+feasibility check and the separate [operator recovery simulation](e3-tuf-recovery-playbook.md)
+on pull requests, pushes to `main` and manual dispatch, and to retain their
+machine-readable reports as a workflow artifact. It does not publish a release.
 
 ## Recovery boundaries
 

@@ -16,6 +16,10 @@ and [verifier feasibility findings](results/e3-verifier-feasibility.md).
 The [local TUF policy simulation](results/e3-tuf-local.md) tests version
 floors, metadata rollback and synthetic targets-key rotation. It is not an
 independently administered trust service or a completed CI release.
+The [operator recovery simulation](results/e3-tuf-recovery-local.md) tests
+independently assumed root and freshness floors after cache loss; a stale
+operator record remains a demonstrated gap. Reproduce it with the
+[recovery playbook](docs/e3-tuf-recovery-playbook.md).
 
 ## E2: isolated keyless feasibility
 

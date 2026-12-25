@@ -1,0 +1,164 @@
+{
+  "experiment": "E3 operator-provisioned TUF recovery",
+  "started_at": "2026-12-25T12:14:11+00:00",
+  "duration_seconds": 1.056,
+  "dependencies": {
+    "tuf": "7.0.1",
+    "securesystemslib": "1.6.0",
+    "cryptography": "51.0.1",
+    "urllib3": "2.8.1"
+  },
+  "synthetic_bootstrap_root_sha256": "7bf5ef3c92e43178f9c1c485a2483316be4052cdd05d23ef61d090fffe1d7a56",
+  "results": [
+    {
+      "role": "server",
+      "case": "authenticated-bootstrap-simulation",
+      "outcome": "accept",
+      "reason": "initial record matches"
+    },
+    {
+      "role": "server",
+      "case": "updated-operator-record",
+      "outcome": "accept",
+      "reason": "updated record matches"
+    },
+    {
+      "role": "server",
+      "case": "missing-operator-record",
+      "outcome": "reject",
+      "reason": "operator record unavailable"
+    },
+    {
+      "role": "server",
+      "case": "substituted-bootstrap",
+      "outcome": "reject",
+      "reason": "bootstrap root differs from operator record"
+    },
+    {
+      "role": "server",
+      "case": "old-current-root",
+      "outcome": "reject",
+      "reason": "current TUF root differs from operator record"
+    },
+    {
+      "role": "server",
+      "case": "stale-timestamp",
+      "outcome": "reject",
+      "reason": "timestamp is below the operator floor"
+    },
+    {
+      "role": "server",
+      "case": "lower-policy-floor",
+      "outcome": "reject",
+      "reason": "policy release floor is below the operator floor"
+    },
+    {
+      "role": "server",
+      "case": "unapproved-source-commit",
+      "outcome": "reject",
+      "reason": "E3 source commit differs from operator record"
+    },
+    {
+      "role": "server",
+      "case": "unapproved-e3-root",
+      "outcome": "reject",
+      "reason": "E3 trust root differs from operator record"
+    },
+    {
+      "role": "server",
+      "case": "old-release-after-recovery",
+      "outcome": "reject",
+      "reason": "release is below the trusted minimum"
+    },
+    {
+      "role": "server",
+      "case": "recovery-with-current-operator-record",
+      "outcome": "accept",
+      "reason": "current metadata meets record"
+    },
+    {
+      "role": "server",
+      "case": "stale-operator-record-after-state-loss",
+      "outcome": "accept-gap",
+      "reason": "a stale record accepted as authoritative permits old metadata and release"
+    },
+    {
+      "role": "client",
+      "case": "authenticated-bootstrap-simulation",
+      "outcome": "accept",
+      "reason": "initial record matches"
+    },
+    {
+      "role": "client",
+      "case": "updated-operator-record",
+      "outcome": "accept",
+      "reason": "updated record matches"
+    },
+    {
+      "role": "client",
+      "case": "missing-operator-record",
+      "outcome": "reject",
+      "reason": "operator record unavailable"
+    },
+    {
+      "role": "client",
+      "case": "substituted-bootstrap",
+      "outcome": "reject",
+      "reason": "bootstrap root differs from operator record"
+    },
+    {
+      "role": "client",
+      "case": "old-current-root",
+      "outcome": "reject",
+      "reason": "current TUF root differs from operator record"
+    },
+    {
+      "role": "client",
+      "case": "stale-timestamp",
+      "outcome": "reject",
+      "reason": "timestamp is below the operator floor"
+    },
+    {
+      "role": "client",
+      "case": "lower-policy-floor",
+      "outcome": "reject",
+      "reason": "policy release floor is below the operator floor"
+    },
+    {
+      "role": "client",
+      "case": "unapproved-source-commit",
+      "outcome": "reject",
+      "reason": "E3 source commit differs from operator record"
+    },
+    {
+      "role": "client",
+      "case": "unapproved-e3-root",
+      "outcome": "reject",
+      "reason": "E3 trust root differs from operator record"
+    },
+    {
+      "role": "client",
+      "case": "old-release-after-recovery",
+      "outcome": "reject",
+      "reason": "release is below the trusted minimum"
+    },
+    {
+      "role": "client",
+      "case": "recovery-with-current-operator-record",
+      "outcome": "accept",
+      "reason": "current metadata meets record"
+    },
+    {
+      "role": "client",
+      "case": "stale-operator-record-after-state-loss",
+      "outcome": "accept-gap",
+      "reason": "a stale record accepted as authoritative permits old metadata and release"
+    }
+  ],
+  "limitations": [
+    "Operator record authenticity, freshness and protection are simulated assumptions.",
+    "All synthetic roles and verifier caches share one process and host.",
+    "A stale record accepted as authoritative permits rollback after state loss.",
+    "No real independent administration, secure storage or deployment is demonstrated."
+  ]
+}
