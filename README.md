@@ -34,6 +34,8 @@ The [E8 reusable builder comparison](results/e8-local.md) compares baseline
 and reusable-build outputs and records missing SLSA Build evidence.
 The [E9 OCI layout experiment](results/e9-local.md) builds a local synthetic
 OCI image and checks exact subjects, mutable tags and digest-pinned layouts.
+The [final decision record](results/decision-record.md) summarizes verified
+results, residual gaps and the recommended next production decisions.
 
 ## E2: isolated keyless feasibility
 

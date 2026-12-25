@@ -1,11 +1,11 @@
 # Attestation and provenance experiment plan
 
-Status: E0 exercised end to end once; E1 evaluated over three runs with
-mandatory-policy gaps; E2 has three exercised synthetic-identity releases and
-documented mandatory-policy gaps; E3 has three successful releases and a
-rejected malformed draft under a lab-only trust assumption, with policy gaps.
-E4-E9 remain planned. See the lab's results for verified behavior and
-remaining gaps. Updated: 2026-12-25.
+Status: E0-E9 are complete as local or public experiments as recorded below.
+E0 establishes an unsigned control; E1-E3 establish signing/provenance
+experiments with explicit policy gaps; E4-E9 add composition, layout,
+distribution, offline and OCI comparisons. E7's public namespace check is
+explicitly limited by hosted-runner policy. E9 package visibility is not
+claimed public until anonymous pull succeeds. Updated: 2026-12-25.
 
 An E3 follow-up locally simulates TUF policy distribution, rollback and
 targets-key rotation; it does not establish independent bootstrap or client
