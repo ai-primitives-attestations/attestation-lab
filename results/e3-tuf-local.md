@@ -42,6 +42,13 @@ not independent performance benchmarks. A preliminary altered-target check
 initially expected a hash mismatch for an oversized target; the harness was
 corrected to alter equal-length bytes, and all final runs passed.
 
+The [non-signing GitHub workflow](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51766722709)
+also completed successfully and retained its own report as a workflow
+artifact: 19 expected outcomes, including the two state-loss gaps. Its
+simulation job took 16 seconds and the report recorded 0.708 seconds inside
+the test. These are single-run observations, not benchmarks. The CI job
+still simulates all roles on one runner and does not publish a release.
+
 ## Limits and next decision
 
 - The test root and all four role keys are generated in one process; only
