@@ -22,6 +22,9 @@ authority is independent of the lab or GitHub trust domain.
 [E5 in-toto chain](results/e5-local.md) verifies a two-step signed layout
 and link chain; the layout owner and functionary keys are synthetic and
 co-generated on one host.
+[E6 mirror ingest](results/e6-local.md) verifies an exact-byte mirror of
+existing evidence and keeps mirror promotion separate from original producer
+attestation.
 
 ## 1. Objective and boundaries
 

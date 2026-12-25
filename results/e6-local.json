@@ -1,0 +1,96 @@
+{
+  "experiment": "E6",
+  "roles": [
+    "server",
+    "client"
+  ],
+  "results": [
+    {
+      "role": "server",
+      "case": "valid-ingest",
+      "outcome": "accept",
+      "reason": "exact allowlisted assets stored",
+      "pass": true
+    },
+    {
+      "role": "server",
+      "case": "fresh-exact-download",
+      "outcome": "accept",
+      "reason": "download bytes match store",
+      "pass": true
+    },
+    {
+      "role": "server",
+      "case": "original-producer-verification",
+      "outcome": "accept",
+      "reason": "E3 evidence verified",
+      "pass": true
+    },
+    {
+      "role": "server",
+      "case": "mirror-promotion",
+      "outcome": "accept",
+      "reason": "promotion binds exact mirror digests",
+      "pass": true
+    },
+    {
+      "role": "server",
+      "case": "promotion-alone",
+      "outcome": "reject",
+      "reason": "mirror promotion signature invalid",
+      "pass": true
+    },
+    {
+      "role": "client",
+      "case": "fresh-exact-download",
+      "outcome": "accept",
+      "reason": "download bytes match store",
+      "pass": true
+    },
+    {
+      "role": "client",
+      "case": "original-producer-verification",
+      "outcome": "accept",
+      "reason": "E3 evidence verified",
+      "pass": true
+    },
+    {
+      "role": "client",
+      "case": "mirror-promotion",
+      "outcome": "accept",
+      "reason": "promotion binds exact mirror digests",
+      "pass": true
+    },
+    {
+      "role": "client",
+      "case": "promotion-alone",
+      "outcome": "reject",
+      "reason": "mirror promotion signature invalid",
+      "pass": true
+    },
+    {
+      "role": "server",
+      "case": "missing-evidence-asset",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "mirror evidence asset set mismatch"
+    },
+    {
+      "role": "server",
+      "case": "altered-mirror-asset",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "attestation verification failed for synthetic-collection-1.0.0.zip: Error: verifying with issuer \"sigstore.dev\""
+    },
+    {
+      "role": "client",
+      "case": "altered-mirror-asset",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "attestation verification failed for synthetic-collection-1.0.0.zip: Error: verifying with issuer \"sigstore.dev\""
+    }
+  ]
+}

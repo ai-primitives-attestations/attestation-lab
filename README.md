@@ -26,6 +26,8 @@ online freshness check and tests the residual authority-state rollback gap.
 and E3 GitHub provenance to verify the exact same package subjects.
 The [E5 in-toto chain](results/e5-local.md) verifies a signed layout and two
 authorized functionary links before safely extracting the final ZIP.
+The [E6 mirror ingest](results/e6-local.md) serves exact existing evidence
+through a local mirror and verifies original producer provenance on download.
 
 ## E2: isolated keyless feasibility
 
