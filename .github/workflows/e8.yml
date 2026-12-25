@@ -1,0 +1,65 @@
+name: E8 reusable builder comparison
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build baseline synthetic package
+        run: |
+          set -euo pipefail
+          python3 e0.py build --source fixtures/collection --output out/baseline
+          sha256sum out/baseline/synthetic-collection-1.0.0.zip
+          sha256sum out/baseline/inventory.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e8-baseline
+          path: out/baseline/
+          if-no-files-found: error
+
+  reusable-build:
+    uses: ./.github/workflows/e8-reusable-build.yml
+
+  compare:
+    needs: [baseline-build, reusable-build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e8-baseline
+          path: out/baseline
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e8-reusable
+          path: out/reusable
+      - name: Compare build outputs and controls
+        run: |
+          set -euo pipefail
+          python3 e8.py compare \
+            --source fixtures/collection \
+            --baseline out/baseline \
+            --reusable out/reusable \
+            --report out/e8-results.json
+          python3 tests/test_e8.py \
+            --source fixtures/collection --role both --report out/e8-matrix-results.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e8-results
+          path: |
+            out/e8-results.json
+            out/e8-matrix-results.json
+          if-no-files-found: error

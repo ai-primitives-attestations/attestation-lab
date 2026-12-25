@@ -28,6 +28,9 @@ attestation.
 [E7 offline verification](results/e7-local.md) prefetches the exact verifier,
 bundle, archive, inventory and trusted root, then uses a network-unshared
 Bubblewrap sandbox for server/client verification.
+[E8 reusable builder comparison](results/e8-local.md) compares inline and
+reusable workflow builds. It demonstrates reproducible bytes, not an
+independent builder or SLSA Build level.
 
 ## 1. Objective and boundaries
 

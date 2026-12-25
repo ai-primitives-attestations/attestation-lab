@@ -30,6 +30,8 @@ The [E6 mirror ingest](results/e6-local.md) serves exact existing evidence
 through a local mirror and verifies original producer provenance on download.
 The [E7 offline verification](results/e7-local.md) prefetched the CLI,
 release evidence and trusted root, then verified with network access disabled.
+The [E8 reusable builder comparison](results/e8-local.md) compares baseline
+and reusable-build outputs and records missing SLSA Build evidence.
 
 ## E2: isolated keyless feasibility
 

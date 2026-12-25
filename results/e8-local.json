@@ -1,0 +1,41 @@
+{
+  "experiment": "E8",
+  "roles": [
+    "server",
+    "client"
+  ],
+  "results": [
+    {
+      "case": "matching-builds",
+      "role": "server",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "matching-builds",
+      "role": "client",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "altered-baseline",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "baseline and reusable build bytes differ"
+    },
+    {
+      "case": "altered-baseline",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "baseline and reusable build bytes differ"
+    }
+  ]
+}
