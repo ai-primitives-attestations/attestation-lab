@@ -44,3 +44,8 @@ network namespace creation, including UID-map setup and loopback setup.
 The workflow now preflights namespace support and uploads a
 `platform-limit` report when it is unavailable. That report is not counted
 as a passing offline verification.
+
+The [honest public rerun](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51827011192)
+passed only as a limitation-aware workflow. Its artifact recorded
+`status: platform-limit`, `network_disabled: false`, and the observed local
+10/10 result. It did not claim hosted offline verification.
