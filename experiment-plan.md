@@ -19,6 +19,9 @@ it does not establish independent administration or durable monotonic state.
 [E4 combined evidence](results/e4-local.md) requires matching E2 and E3
 checks for the same package bytes; it does not establish that either
 authority is independent of the lab or GitHub trust domain.
+[E5 in-toto chain](results/e5-local.md) verifies a two-step signed layout
+and link chain; the layout owner and functionary keys are synthetic and
+co-generated on one host.
 
 ## 1. Objective and boundaries
 

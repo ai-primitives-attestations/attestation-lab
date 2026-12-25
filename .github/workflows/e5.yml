@@ -1,0 +1,46 @@
+name: E5 in-toto supply chain
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chain:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Describe E5 assumptions
+        run: |
+          {
+            echo '## E5 in-toto supply-chain chain'
+            echo 'This non-signing test generates synthetic layout/functionary keys and signed links.'
+            echo 'The layout owner and all functionaries share one host and synthetic key custody.'
+            echo 'No public attestation or release is created.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned in-toto dependencies
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/e5-venv"
+          "$RUNNER_TEMP/e5-venv/bin/python" -m pip install -r requirements-e5.txt
+          "$RUNNER_TEMP/e5-venv/bin/python" -m pip check
+      - name: Generate and verify signed chain
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/e5-venv/bin/python" e5.py generate \
+            --source fixtures/collection/README.md --output out/e5-evidence
+          "$RUNNER_TEMP/e5-venv/bin/python" tests/test_e5.py \
+            --evidence out/e5-evidence --role both --report out/e5-results.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e5-results
+          path: |
+            out/e5-evidence/
+            out/e5-results.json
+          if-no-files-found: error

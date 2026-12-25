@@ -1,0 +1,137 @@
+{
+  "experiment": "E5",
+  "roles": [
+    "server",
+    "client"
+  ],
+  "results": [
+    {
+      "case": "valid-chain",
+      "role": "server",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "valid-chain",
+      "role": "client",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "missing-required-link",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "requires '1' link metadata"
+    },
+    {
+      "case": "missing-required-link",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "requires '1' link metadata"
+    },
+    {
+      "case": "altered-link-signature",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "validly signed"
+    },
+    {
+      "case": "altered-link-signature",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "validly signed"
+    },
+    {
+      "case": "altered-layout-signature",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "Invalid signature"
+    },
+    {
+      "case": "altered-layout-signature",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "Invalid signature"
+    },
+    {
+      "case": "wrong-layout-owner",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "No signature found"
+    },
+    {
+      "case": "wrong-layout-owner",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "No signature found"
+    },
+    {
+      "case": "altered-final-product",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "archive digest mismatch"
+    },
+    {
+      "case": "altered-final-product",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "archive digest mismatch"
+    },
+    {
+      "case": "missing-inventory",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "No such file"
+    },
+    {
+      "case": "missing-inventory",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "No such file"
+    },
+    {
+      "case": "existing-destination",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "destination already exists"
+    },
+    {
+      "case": "existing-destination",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "destination already exists"
+    }
+  ]
+}
