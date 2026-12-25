@@ -66,7 +66,8 @@ def build_e9(source_archive, source_inventory, context, tag):
         "FROM scratch\n"
         f"COPY {ARCHIVE} /{ARCHIVE}\n"
         f"COPY {INVENTORY} /{INVENTORY}\n"
-        'LABEL lab.e9.subject="synthetic-archive"\n',
+        'LABEL lab.e9.subject="synthetic-archive"\n'
+        'CMD ["/bin/true"]\n',
         encoding="utf-8",
     )
     podman_build(context, tag)
