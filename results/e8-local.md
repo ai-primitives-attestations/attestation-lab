@@ -50,3 +50,9 @@ workflow or platform affects every caller.
 Independent platform isolation, network/file-system instrumentation and
 runner attestation remain unproven. A later experiment may use a separate
 repository or organization for the reusable builder to test control separation.
+
+The [public non-signing workflow](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51837497435)
+passed at commit `becdcd633d58309ca7da45fcdae6a1f02dcbc858`. Its baseline
+and reusable jobs produced the exact digests listed above, and the downloaded
+comparison artifact passed 4/4 matrix outcomes. The workflow created no
+attestation or release.
