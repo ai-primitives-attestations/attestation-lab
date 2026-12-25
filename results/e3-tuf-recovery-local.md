@@ -32,6 +32,13 @@ Dependencies were Python-TUF 7.0.1, securesystemslib 1.6.0,
 cryptography 51.0.1 and urllib3 2.8.1. The original TUF regression also
 produced all 19 expected outcomes, including its known state-loss gaps.
 
+The [non-signing GitHub workflow](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51784211930)
+passed at commit `df4545c96c95dbdc0ba91abfea05fe8e72ea01df`. Its downloaded
+artifact contained both reports: 19 original TUF outcomes and 24 recovery
+outcomes, including the two recovery gaps. The recovery report recorded
+0.804 seconds; this single runner observation is not a benchmark. Both roles
+and their synthetic authorities still shared that runner.
+
 ## Tradeoffs and limitations
 
 **Benefit:** a separately authenticated and current checkpoint, if actually
@@ -50,8 +57,7 @@ protection; real server/client separation; concurrent input protection;
 root-key compromise or rotation; availability during outages; audit, revocation
 of already installed content and content safety. A timestamp floor cannot
 protect against an authorized signer issuing newer malicious metadata. The E3
-root remains a lab trust assumption. The GitHub workflow change has not been
-run remotely; no CI result is asserted for it.
+root remains a lab trust assumption.
 
 ## Decision
 
