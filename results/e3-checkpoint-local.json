@@ -1,0 +1,158 @@
+{
+  "experiment": "E3 live checkpoint recovery",
+  "started_at": "2026-12-25T12:55:13+00:00",
+  "duration_seconds": 1.501,
+  "dependencies": {
+    "tuf": "7.0.1",
+    "securesystemslib": "1.6.0",
+    "cryptography": "51.0.1",
+    "urllib3": "2.8.1"
+  },
+  "results": [
+    {
+      "role": "server",
+      "case": "initial-live-checkpoint",
+      "outcome": "accept",
+      "reason": "record matches live checkpoint"
+    },
+    {
+      "role": "client",
+      "case": "initial-live-checkpoint",
+      "outcome": "accept",
+      "reason": "record matches live checkpoint"
+    },
+    {
+      "role": "authority",
+      "case": "timestamp-floor-rollback",
+      "outcome": "reject",
+      "reason": "checkpoint floor rollback"
+    },
+    {
+      "role": "authority",
+      "case": "release-floor-rollback",
+      "outcome": "reject",
+      "reason": "checkpoint floor rollback"
+    },
+    {
+      "role": "authority",
+      "case": "non-increasing-sequence",
+      "outcome": "reject",
+      "reason": "checkpoint sequence must increase"
+    },
+    {
+      "role": "server",
+      "case": "fresh-client-current-checkpoint",
+      "outcome": "accept",
+      "reason": "current record matches"
+    },
+    {
+      "role": "server",
+      "case": "stale-operator-record",
+      "outcome": "reject",
+      "reason": "operator record differs from live checkpoint"
+    },
+    {
+      "role": "server",
+      "case": "replayed-response",
+      "outcome": "reject",
+      "reason": "checkpoint challenge mismatch"
+    },
+    {
+      "role": "server",
+      "case": "wrong-authority-key",
+      "outcome": "reject",
+      "reason": "untrusted checkpoint signature"
+    },
+    {
+      "role": "server",
+      "case": "altered-checkpoint",
+      "outcome": "reject",
+      "reason": "untrusted checkpoint signature"
+    },
+    {
+      "role": "server",
+      "case": "old-release",
+      "outcome": "reject",
+      "reason": "release is below the trusted minimum"
+    },
+    {
+      "role": "client",
+      "case": "fresh-client-current-checkpoint",
+      "outcome": "accept",
+      "reason": "current record matches"
+    },
+    {
+      "role": "client",
+      "case": "stale-operator-record",
+      "outcome": "reject",
+      "reason": "operator record differs from live checkpoint"
+    },
+    {
+      "role": "client",
+      "case": "replayed-response",
+      "outcome": "reject",
+      "reason": "checkpoint challenge mismatch"
+    },
+    {
+      "role": "client",
+      "case": "wrong-authority-key",
+      "outcome": "reject",
+      "reason": "untrusted checkpoint signature"
+    },
+    {
+      "role": "client",
+      "case": "altered-checkpoint",
+      "outcome": "reject",
+      "reason": "untrusted checkpoint signature"
+    },
+    {
+      "role": "client",
+      "case": "old-release",
+      "outcome": "reject",
+      "reason": "release is below the trusted minimum"
+    },
+    {
+      "role": "server",
+      "case": "authority-unavailable",
+      "outcome": "reject",
+      "reason": "checkpoint authority unavailable"
+    },
+    {
+      "role": "client",
+      "case": "authority-unavailable",
+      "outcome": "reject",
+      "reason": "checkpoint authority unavailable"
+    },
+    {
+      "role": "server",
+      "case": "restart-with-current-state",
+      "outcome": "accept",
+      "reason": "current state was reprovisioned"
+    },
+    {
+      "role": "client",
+      "case": "restart-with-current-state",
+      "outcome": "accept",
+      "reason": "current state was reprovisioned"
+    },
+    {
+      "role": "server",
+      "case": "authority-restored-with-stale-state",
+      "outcome": "accept-gap",
+      "reason": "a fresh signed reply cannot detect authority state rollback"
+    },
+    {
+      "role": "client",
+      "case": "authority-restored-with-stale-state",
+      "outcome": "accept-gap",
+      "reason": "a fresh signed reply cannot detect authority state rollback"
+    }
+  ],
+  "limitations": [
+    "The pinned authority key and current authority state are assumed independently provisioned.",
+    "The authority is a subprocess on one host with in-memory state and a synthetic key.",
+    "The harness controls the key and can restart the authority with older state.",
+    "No network transport, persistent monotonic storage, transparency log or production service is tested.",
+    "Live access is required and a stale authority state can still permit rollback."
+  ]
+}

@@ -13,6 +13,9 @@ state recovery. See [the findings](results/e3-tuf-local.md). A subsequent
 [operator recovery simulation](results/e3-tuf-recovery-local.md) models
 provisioned root and freshness floors but does not establish an independently
 authenticated, fresh operator record or protected storage.
+The [live checkpoint follow-up](results/e3-checkpoint-local.md) tests an
+online authority as a separate process, including outage and state loss;
+it does not establish independent administration or durable monotonic state.
 
 ## 1. Objective and boundaries
 
@@ -221,6 +224,12 @@ metadata.
   claims from workflow-controlled predicate fields. Attestation of the ZIP
   is a signed provenance claim, not automatically a separate Cosign blob
   signature.
+  A later, separate source-provenance experiment may evaluate the
+  [SLSA Source Tool](https://github.com/slsa-framework/source-tool) and Git
+  notes for discovery. Notes are mutable and do not establish freshness or
+  replace signature, identity, subject and policy verification. The tool is
+  an in-development proof of concept; assess privacy and setup side effects
+  before using its GitHub integration or creating public attestations.
 - **E4:** Require both E2 and E3 checks for the same ZIP digest. Test removal
   and substitution of each independently. Record shared identity and trust
   infrastructure; do not count these as fully independent authorities.

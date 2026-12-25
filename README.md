@@ -20,6 +20,8 @@ The [operator recovery simulation](results/e3-tuf-recovery-local.md) tests
 independently assumed root and freshness floors after cache loss; a stale
 operator record remains a demonstrated gap. Reproduce it with the
 [recovery playbook](docs/e3-tuf-recovery-playbook.md).
+The [live checkpoint simulation](results/e3-checkpoint-local.md) adds an
+online freshness check and tests the residual authority-state rollback gap.
 
 ## E2: isolated keyless feasibility
 
