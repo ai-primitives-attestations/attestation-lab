@@ -54,3 +54,8 @@ prove host integrity or that the acquired root/evidence was obtained through
 an independent trust channel. Repository name, repository ID and source
 constraints are supplied to the pinned CLI policy. No Rekor consistency monitor,
 offline freshness authority or revocation service is exercised.
+
+On hosted CI runners that deny unprivileged user/network namespaces, the
+workflow records a `platform-limit` result rather than claiming the matrix
+passed. The 10-check matrix remains a local-host result until CI provides
+the required namespace capability.

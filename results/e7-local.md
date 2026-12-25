@@ -38,3 +38,9 @@ prevents an offline attacker who controls prefetch inputs.
 Linux namespace isolation provides a practical sandbox for the experiment,
 but CI availability and host capabilities must be recorded. The existing E3 source commit and root
 remain lab-only trust assumptions.
+
+The GitHub-hosted public reruns showed that the runner denied user and
+network namespace creation, including UID-map setup and loopback setup.
+The workflow now preflights namespace support and uploads a
+`platform-limit` report when it is unavailable. That report is not counted
+as a passing offline verification.
