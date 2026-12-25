@@ -1,7 +1,7 @@
 # E3: GitHub provenance preflight
 
-Status: the preflight preceded one E3 attestation and release. See the
-[first-run findings](../results/e3-github.md) for observed behavior and
+Status: the preflight preceded the E3 attestations and releases. See the
+[findings](../results/e3-github.md) for observed behavior and
 remaining gaps. This document retains the preflight context.
 The [experiment plan](../experiment-plan.md) defines the full release and
 verification matrix.

@@ -2,7 +2,7 @@
 
 Status: preliminary verifier work predating the first E3 release; no new
 attestation was created for the checks described here. See the
-[first-run findings](e3-github.md) for subsequent results.
+[release findings](e3-github.md) for subsequent results.
 
 On 2026-12-25, the pinned GitHub CLI 2.104.0 verified a pre-existing public
 [`cli/cli` release artifact](https://github.com/cli/cli/releases/tag/v2.104.0)
@@ -44,6 +44,6 @@ external release, attestation API and trust snapshot may change or become
 unavailable; this fixture is not a permanent guarantee.
 
 At this preliminary stage, real E3 build attestations, release gates and
-fresh-download client verification were outstanding. The first-run findings
+fresh-download client verification were outstanding. The release findings
 record their later exercise and the remaining negative matrix, rollback
 prevention and independent policy provisioning gaps.

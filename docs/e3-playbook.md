@@ -1,8 +1,8 @@
 # E3 GitHub provenance playbook
 
-**Status: one end-to-end release exercised.** Do not treat this
+**Status: three end-to-end releases and a malformed draft exercised.** Do not treat this
 prototype as a production release process. See the
-[first-run findings](../results/e3-github.md). The
+[findings](../results/e3-github.md). The
 [privacy preflight](e3-preflight.md) and its explicit approval remain
 prerequisites to any signing.
 

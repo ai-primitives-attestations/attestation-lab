@@ -1,0 +1,83 @@
+{
+  "experiment": "E3",
+  "evaluated_at": "2026-12-25",
+  "overall": "fail",
+  "scope": "Synthetic GitHub-hosted releases with a lab-only trust-root assumption; not a production assessment",
+  "release_runs": [
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51691030684",
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51759530388",
+    "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51759806239"
+  ],
+  "criteria": [
+    {
+      "case": "valid-and-invalid-evidence-at-server-and-client",
+      "status": "pass",
+      "evidence": "Each release recorded eight expected outcomes per role, including altered artifacts, missing or malformed bundle, wrong root fingerprint, commit and ref.",
+      "limitations": "The CI roles share a GitHub trust domain and lab-provisioned policy."
+    },
+    {
+      "case": "identity-and-provenance-constraints",
+      "status": "pass",
+      "evidence": "Local checks against both third-release subjects accepted valid evidence and rejected wrong repository, repository ID, workflow, issuer and predicate.",
+      "limitations": "These additional wrong-identity cases were local verifier checks, not separate server-gate tests."
+    },
+    {
+      "case": "malformed-evidence-at-draft-gate",
+      "status": "pass",
+      "evidence": "https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51760119059",
+      "limitations": "A public attestation was created first; publication was also independently disabled for this negative-test tag."
+    },
+    {
+      "case": "cross-release-evidence-substitution",
+      "status": "pass",
+      "evidence": "Second-release evidence was rejected with the third release's expected ref and no destination was installed.",
+      "limitations": "This was a local client check, not an actual release mutation."
+    },
+    {
+      "case": "github-immutable-release",
+      "status": "blocked",
+      "evidence": "The GitHub API reported all three published releases immutable.",
+      "limitations": "E3-specific asset mutation and tag-move attempts were not performed."
+    },
+    {
+      "case": "independent-policy-and-root-provisioning",
+      "status": "fail",
+      "evidence": "The root and commit were accepted through a lab-only bootstrap assumption, not an independently authenticated policy channel."
+    },
+    {
+      "case": "rollback-and-freshness",
+      "status": "fail",
+      "evidence": "Older valid evidence is accepted when configured with its old ref; there is no independently trusted minimum version or checkpoint."
+    },
+    {
+      "case": "automatic-revocation-and-compromise-recovery",
+      "status": "fail",
+      "evidence": "No automatic offline policy update or revocation mechanism is implemented."
+    },
+    {
+      "case": "content-safety",
+      "status": "fail",
+      "evidence": "Authenticating provenance and safely extracting paths do not establish that content is safe or authorized."
+    },
+    {
+      "case": "validly-attested-unsafe-archive",
+      "status": "blocked",
+      "evidence": "Unsafe archives were exercised by the shared extraction suite, but an otherwise validly attested unsafe archive was not tested in E3."
+    },
+    {
+      "case": "transparency-proof-removal-and-monitoring",
+      "status": "blocked",
+      "evidence": "The inspected bundle contains an inclusion promise, proof and checkpoint; individual proof-removal and independent monitoring were not tested."
+    },
+    {
+      "case": "online-outage-and-recovery",
+      "status": "blocked",
+      "evidence": "A full online outage and recovery scenario was not exercised."
+    },
+    {
+      "case": "in-toto-multistep",
+      "status": "blocked",
+      "evidence": "E3 uses an in-toto statement, not layout and step-link verification; the latter is reserved for E5."
+    }
+  ]
+}

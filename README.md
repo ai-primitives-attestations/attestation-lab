@@ -7,10 +7,10 @@
 
 ## E3: GitHub provenance
 
-One synthetic release passed the server gate and fresh-download client
-verification. Its trust root was accepted as a lab-only assumption, not
-independently authenticated; repetitions and policy gaps remain. See the
-[first-run findings](results/e3-github.md), [playbook](docs/e3-playbook.md)
+Three synthetic releases passed the server gate and fresh-download client
+verification; a malformed draft was rejected. The trust root was accepted as
+a lab-only assumption, not independently authenticated; policy gaps remain. See the
+[findings](results/e3-github.md), [playbook](docs/e3-playbook.md)
 and [verifier feasibility findings](results/e3-verifier-feasibility.md).
 
 ## E2: isolated keyless feasibility
