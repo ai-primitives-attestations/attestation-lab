@@ -1,0 +1,109 @@
+{
+  "experiment": "E7 offline verification",
+  "prefetched": {
+    "gh_sha256": "fca7ac8a8386e3ad65c9a96a96cbf272d1dcc4f76de174dae91d54e50729e240",
+    "root_sha256": "b751601b8a079b8cbacff365715fa4f4dd769f90aed105cf517debc3903fcd91",
+    "bundle_sha256": "538027cb35b2f137f5553c95b151538f80a922a960dc31f80f19019e2f6d645c",
+    "archive_sha256": "3f98c36f22a78896178fef63287b2ce497edc7ba62b29305145ed958b87bd6fb",
+    "inventory_sha256": "7dd9a49f904dfcbbca8224c04b2208036628aba3be5c9252d11a03e5c72dd6af",
+    "acquisition": "existing evidence prefetched before network-disabled verification"
+  },
+  "assumptions": [
+    "Bubblewrap unshares the network and leaves loopback only.",
+    "Bubblewrap host path availability is not a network trust boundary.",
+    "Trusted-root acquisition and snapshot date remain external assumptions.",
+    "No independent current-ownership check is established."
+  ],
+  "results": [
+    {
+      "case": "valid-prefetched-evidence",
+      "role": "server",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null,
+      "network_disabled": true
+    },
+    {
+      "case": "altered-archive",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "attestation verification failed",
+      "network_disabled": true
+    },
+    {
+      "case": "missing-bundle",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "no such file or directory",
+      "network_disabled": true
+    },
+    {
+      "case": "wrong-root-fingerprint",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "trust-root fingerprint mismatch",
+      "network_disabled": true
+    },
+    {
+      "case": "wrong-source-ref",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "expected SourceRepositoryRef",
+      "network_disabled": true
+    },
+    {
+      "case": "valid-prefetched-evidence",
+      "role": "client",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null,
+      "network_disabled": true
+    },
+    {
+      "case": "altered-archive",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "attestation verification failed",
+      "network_disabled": true
+    },
+    {
+      "case": "missing-bundle",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "no such file or directory",
+      "network_disabled": true
+    },
+    {
+      "case": "wrong-root-fingerprint",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "trust-root fingerprint mismatch",
+      "network_disabled": true
+    },
+    {
+      "case": "wrong-source-ref",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "expected SourceRepositoryRef",
+      "network_disabled": true
+    }
+  ]
+}

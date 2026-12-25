@@ -25,6 +25,9 @@ co-generated on one host.
 [E6 mirror ingest](results/e6-local.md) verifies an exact-byte mirror of
 existing evidence and keeps mirror promotion separate from original producer
 attestation.
+[E7 offline verification](results/e7-local.md) prefetches the exact verifier,
+bundle, archive, inventory and trusted root, then uses a network-unshared
+Bubblewrap sandbox for server/client verification.
 
 ## 1. Objective and boundaries
 
