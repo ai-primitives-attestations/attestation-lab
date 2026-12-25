@@ -25,6 +25,12 @@ single local observations, not benchmarks or independence measurements.
 E0 also remained 27/27; the existing E3 orchestration and authorization tests
 passed 5/5 and 3/3.
 
+The [non-signing GitHub workflow](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51809049217)
+passed at commit `3b36cce88b51eba4e60af291367daf62e20167df`. Its downloaded
+artifact contained 12/12 passing outcomes: one acceptance and five rejections
+for each simulated role. It downloaded existing public E2 and E3 evidence
+and did not create a release or attestation.
+
 ## Practical finding
 
 Composing two verifiers is useful for enforcing one package's complete
