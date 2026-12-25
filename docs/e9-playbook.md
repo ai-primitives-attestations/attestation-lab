@@ -43,6 +43,10 @@ publishes a commit-SHA tag and `latest`, and verifies a digest-pinned pull.
 The commit-SHA tag and `latest` are mutable reference names; the manifest
 digest is the pinned subject. Package visibility is controlled in GHCR package
 settings and is not inferred from repository visibility.
+The workflow verifies only an authenticated registry push and digest-pinned
+pull. Anonymous pull success is a separate visibility check. Do not call the
+package public unless an anonymous bearer-token and digest manifest request
+both succeed.
 
 ## Limits
 

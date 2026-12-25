@@ -59,7 +59,7 @@ jobs:
           digest="$(tr -d '\n' < out/e9-ghcr-digest.txt)"
           echo "Published mutable tag: $tag" >> "$GITHUB_STEP_SUMMARY"
           echo "Manifest digest: $digest" >> "$GITHUB_STEP_SUMMARY"
-      - name: Pull and verify digest-pinned public image
+      - name: Pull and verify digest-pinned registry image
         run: |
           set -euo pipefail
           digest="$(tr -d '\n' < out/e9-ghcr-digest.txt)"

@@ -39,3 +39,10 @@ Podman export/list behavior was exercised locally. It does not prove GHCR
 handling, public package visibility, registry immutability, platform
 verification or independent registry identity. The next decision is whether
 to create a public GHCR package; no publication is implied by this experiment.
+
+The approved public E9 workflow ran and pushed an image, then authenticated
+a digest-pinned pull. The public rerun artifact recorded GHCR manifest digest
+`sha256:9fe63f3844dcdcef250487a5c1b2bcadb5760c01ae68c5ce1fd531c6600a4e`.
+It passed 10/10 OCI matrix outcomes. Subsequent anonymous bearer-token and
+Podman pull checks failed with unauthorized. Therefore package visibility
+must remain private/unknown until an anonymous pull succeeds.
