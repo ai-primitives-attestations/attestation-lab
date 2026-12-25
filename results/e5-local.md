@@ -31,6 +31,11 @@ checks passed. Pinned package dependencies passed `pip check`.
 A fresh virtualenv using `requirements-e5.txt` reproduced generation and
 16/16 server/client outcomes. This is a setup observation, not a benchmark.
 
+The [non-signing GitHub workflow](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51812752671)
+passed at commit `90e658352e2cdbff85de28921343958cfe2a14b1`. Its downloaded
+artifact contained 16/16 passing outcomes and the generated public evidence;
+it created no release or public attestation.
+
 ## Tradeoffs
 
 **Benefit:** in-toto adds explicit step authorization and material/product
