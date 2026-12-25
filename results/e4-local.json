@@ -1,0 +1,109 @@
+{
+  "experiment": "E4",
+  "roles": [
+    "server",
+    "client"
+  ],
+  "e2_root_sha256": "41f4839e019451b45e90574f5f76b348d93ecdef2ba0373f5e5ae3299fd13d24",
+  "e3_root_sha256": "b751601b8a079b8cbacff365715fa4f4dd769f90aed105cf517debc3903fcd91",
+  "e3_source_commit": "3f02a6377a8c011f678c010002f0159cda0ae6d2",
+  "e3_source_ref": "refs/tags/e3-v1.0.3",
+  "results": [
+    {
+      "case": "matching-evidence",
+      "role": "server",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "matching-evidence",
+      "role": "client",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "altered-e2-subject",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "E2 and E3 package subjects differ"
+    },
+    {
+      "case": "altered-e2-subject",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "E2 and E3 package subjects differ"
+    },
+    {
+      "case": "missing-e2-evidence",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "signature verification failed"
+    },
+    {
+      "case": "missing-e2-evidence",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "signature verification failed"
+    },
+    {
+      "case": "missing-e3-evidence",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "attestation verification failed"
+    },
+    {
+      "case": "missing-e3-evidence",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "attestation verification failed"
+    },
+    {
+      "case": "mismatched-package-subject",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "E2 and E3 package subjects differ"
+    },
+    {
+      "case": "mismatched-package-subject",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "E2 and E3 package subjects differ"
+    },
+    {
+      "case": "existing-destination",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "destination already exists"
+    },
+    {
+      "case": "existing-destination",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "destination already exists"
+    }
+  ]
+}

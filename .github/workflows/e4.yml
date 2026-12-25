@@ -1,0 +1,52 @@
+name: E4 combined evidence
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  combine:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Describe combined evidence limits
+        run: |
+          {
+            echo '## E4 combined evidence'
+            echo 'This non-signing test requires matching E2 Cosign and E3 GitHub evidence.'
+            echo 'E2 is synthetic keyless evidence; E3 is GitHub attestations.'
+            echo 'The stacks share infrastructure and are not independent authorities.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned verifiers
+        run: |
+          set -euo pipefail
+          bash scripts/install-e1-cosign.sh "$RUNNER_TEMP/cosign"
+          bash scripts/install-e3-gh.sh "$RUNNER_TEMP/e3-gh"
+      - name: Download existing E2 and E3 evidence
+        run: |
+          set -euo pipefail
+          mkdir -p out/e2 out/e3
+          gh release download e2-v1.0.5 --repo ai-primitives-attestations/attestation-lab --dir out/e2
+          gh release download e3-v1.0.3 --repo ai-primitives-attestations/attestation-lab --dir out/e3
+      - name: Verify combined evidence
+        run: |
+          set -euo pipefail
+          python3 tests/test_e4.py \
+            --cosign "$RUNNER_TEMP/cosign/cosign-linux-amd64" \
+            --gh "$RUNNER_TEMP/e3-gh/gh" \
+            --e2-evidence out/e2 --e3-evidence out/e3 \
+            --role both --report out/e4-results.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e4-results
+          path: out/e4-results.json
+          if-no-files-found: error

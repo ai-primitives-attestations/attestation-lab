@@ -22,6 +22,8 @@ operator record remains a demonstrated gap. Reproduce it with the
 [recovery playbook](docs/e3-tuf-recovery-playbook.md).
 The [live checkpoint simulation](results/e3-checkpoint-local.md) adds an
 online freshness check and tests the residual authority-state rollback gap.
+[E4 combined evidence](results/e4-local.md) requires both E2 Cosign bundles
+and E3 GitHub provenance to verify the exact same package subjects.
 
 ## E2: isolated keyless feasibility
 
