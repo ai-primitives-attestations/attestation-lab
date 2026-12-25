@@ -1,0 +1,89 @@
+{
+  "experiment": "E9",
+  "roles": [
+    "server",
+    "client"
+  ],
+  "results": [
+    {
+      "case": "matching-oci-subjects",
+      "role": "server",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "digest-pinned-layout",
+      "role": "server",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "altered-oci-subject",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "OCI archive subject changed"
+    },
+    {
+      "case": "mutable-tag-versus-digest",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "tag is mutable; digest is the pinned subject"
+    },
+    {
+      "case": "missing-layout",
+      "role": "server",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "OCI layout missing"
+    },
+    {
+      "case": "matching-oci-subjects",
+      "role": "client",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "digest-pinned-layout",
+      "role": "client",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "reason": null
+    },
+    {
+      "case": "altered-oci-subject",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "OCI archive subject changed"
+    },
+    {
+      "case": "mutable-tag-versus-digest",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "tag is mutable; digest is the pinned subject"
+    },
+    {
+      "case": "missing-layout",
+      "role": "client",
+      "expected": "reject",
+      "actual": "reject",
+      "pass": true,
+      "reason": "OCI layout missing"
+    }
+  ]
+}

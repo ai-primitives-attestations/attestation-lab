@@ -31,6 +31,9 @@ Bubblewrap sandbox for server/client verification.
 [E8 reusable builder comparison](results/e8-local.md) compares inline and
 reusable workflow builds. It demonstrates reproducible bytes, not an
 independent builder or SLSA Build level.
+[E9 OCI layout experiment](results/e9-local.md) exports the same synthetic
+subjects to a local OCI layout and distinguishes mutable tags from manifest
+digests. Public GHCR publication remains separate and approval-bound.
 
 ## 1. Objective and boundaries
 

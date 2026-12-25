@@ -1,0 +1,7 @@
+{
+  "image_id": "cfcdd6fdf33b375a34ce87966a4933bc8749ce52eead2557193cb0201dbd2e49",
+  "manifest_digest": "sha256:2c83ab80d36712ab47bf9410d1ad3be8700c1e5d0491f0c3996af4ad2475b306",
+  "archive_sha256": "3f98c36f22a78896178fef63287b2ce497edc7ba62b29305145ed958b87bd6fb",
+  "inventory_sha256": "7dd9a49f904dfcbbca8224c04b2208036628aba3be5c9252d11a03e5c72dd6af",
+  "layout_digest": "sha256:2c83ab80d36712ab47bf9410d1ad3be8700c1e5d0491f0c3996af4ad2475b306"
+}
