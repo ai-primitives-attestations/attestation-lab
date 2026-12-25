@@ -6,7 +6,7 @@ or release was created. See the [playbook](../docs/e7-playbook.md).
 
 ## Observed behavior
 
-Bubblewrap 0.11.x or later style options were used with `--unshare-net`.
+Linux `unshare --user --map-root-user --net` was used for network isolation.
 The child process confirmed `/proc/net/route` had no data route and could not
 establish a loopback connection. It received a copy of the pinned GH CLI,
 trusted root, provenance bundle, ZIP and inventory.
@@ -35,6 +35,6 @@ and bundle; it cannot establish that the repository owner or source ref is
 presently authorized. Network isolation also does not protect the host or
 prevents an offline attacker who controls prefetch inputs.
 
-Bubblewrap provides a practical sandbox for the experiment, but CI availability
-and host capabilities must be recorded. The existing E3 source commit and root
+Linux namespace isolation provides a practical sandbox for the experiment,
+but CI availability and host capabilities must be recorded. The existing E3 source commit and root
 remain lab-only trust assumptions.

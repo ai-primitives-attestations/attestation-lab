@@ -9,8 +9,8 @@
     "acquisition": "existing evidence prefetched before network-disabled verification"
   },
   "assumptions": [
-    "Bubblewrap unshares the network and leaves loopback only.",
-    "Bubblewrap host path availability is not a network trust boundary.",
+    "Linux user/network namespace unsharing removes external routes.",
+    "Namespace host path availability is not a network trust boundary.",
     "Trusted-root acquisition and snapshot date remain external assumptions.",
     "No independent current-ownership check is established."
   ],

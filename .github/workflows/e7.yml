@@ -34,9 +34,7 @@ jobs:
       - name: Run network-disabled verification
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y bubblewrap
-          command -v bwrap
+          command -v unshare
           python3 tests/test_e7.py \
             --gh "$RUNNER_TEMP/e3-gh/gh" --evidence out/e3 --report out/e7-results.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

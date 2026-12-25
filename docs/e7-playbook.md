@@ -1,8 +1,8 @@
 # E7 offline verification
 
 This experiment prefetches the pinned GitHub CLI, exact E3 release evidence
-and a trusted-root snapshot, then runs verification in a Bubblewrap sandbox
-with its network namespace unshared. It does not create a release or
+and a trusted-root snapshot, then runs verification in a user/network
+namespace sandbox. It does not create a release or
 attestation.
 
 ## Reproduce
@@ -29,7 +29,7 @@ python3 tests/test_e7.py \
 ```
 
 The harness copies the CLI and evidence into isolated temporary prefetch
-directories, then invokes Bubblewrap with `--unshare-net`. The child asserts
+directories, then invokes `unshare --user --map-root-user --net`. The child asserts
 that `/proc/net/route` has no data route and that loopback connection attempts
 fail. It verifies the ZIP and inventory using the existing E3 verifier.
 
@@ -49,7 +49,7 @@ installed destination.
 ## Limits
 
 Offline verification is not proof of independently current repository ownership
-or a fresh trusted root. Bubblewrap isolates network routing but does not
+or a fresh trusted root. Namespace isolation removes routing but does not
 prove host integrity or that the acquired root/evidence was obtained through
 an independent trust channel. Repository name, repository ID and source
 constraints are supplied to the pinned CLI policy. No Rekor consistency monitor,
