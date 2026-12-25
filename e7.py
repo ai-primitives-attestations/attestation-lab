@@ -68,6 +68,7 @@ def run_offline(gh, evidence, root_sha256, source_commit, source_ref,
     command = [
         "bwrap",
         "--die-with-parent",
+        "--unshare-user",
         "--unshare-net",
         "--ro-bind", "/", "/",
         "--bind", str(case_state), str(case_state),
