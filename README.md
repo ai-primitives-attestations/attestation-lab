@@ -13,6 +13,10 @@ a lab-only assumption, not independently authenticated; policy gaps remain. See 
 [findings](results/e3-github.md), [playbook](docs/e3-playbook.md)
 and [verifier feasibility findings](results/e3-verifier-feasibility.md).
 
+The [local TUF policy simulation](results/e3-tuf-local.md) tests version
+floors, metadata rollback and synthetic targets-key rotation. It is not an
+independently administered trust service or a completed CI release.
+
 ## E2: isolated keyless feasibility
 
 Three synthetic releases have passed their GitHub server and fresh-download

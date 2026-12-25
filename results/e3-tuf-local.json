@@ -1,0 +1,335 @@
+{
+  "experiment": "E3 TUF local feasibility",
+  "runs": [
+    {
+      "experiment": "E3 TUF local feasibility",
+      "started_at": "2026-12-25T09:47:34+00:00",
+      "duration_seconds": 2.395,
+      "tuf_version": "7.0.1",
+      "synthetic_tuf_root_sha256": "3fd2c8191f8510ddea1aa2ff7e63214bbf10c0f72a6e0c8cc55db6112dd62f42",
+      "results": [
+        {
+          "role": "server",
+          "case": "initial-policy-old-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "updated-policy-new-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "old-release-after-policy-update",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "metadata-rollback-with-state",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "altered-policy-target",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "expired-timestamp",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "rotated-target-key",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "retired-target-key",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "lost-state-unexpired-old-policy",
+          "outcome": "accept-gap"
+        },
+        {
+          "role": "client",
+          "case": "initial-policy-old-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "updated-policy-new-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "old-release-after-policy-update",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "metadata-rollback-with-state",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "altered-policy-target",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "expired-timestamp",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "rotated-target-key",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "retired-target-key",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "lost-state-unexpired-old-policy",
+          "outcome": "accept-gap"
+        },
+        {
+          "role": "client",
+          "case": "wrong-tuf-root",
+          "outcome": "reject"
+        }
+      ],
+      "limitations": [
+        "Synthetic publisher and client share a process and host.",
+        "The TUF root and E3 trust root are lab assumptions, not independently authenticated.",
+        "Lost state permits acceptance of still-unexpired old metadata.",
+        "Root-key rotation, online outage, CI publication and independent administration are untested."
+      ]
+    },
+    {
+      "experiment": "E3 TUF local feasibility",
+      "started_at": "2026-12-25T09:47:34+00:00",
+      "duration_seconds": 2.368,
+      "tuf_version": "7.0.1",
+      "synthetic_tuf_root_sha256": "55988a6e8d93c01a523b41ace7052833a5b7b5283a31663ba3d6345f812d3fb6",
+      "results": [
+        {
+          "role": "server",
+          "case": "initial-policy-old-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "updated-policy-new-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "old-release-after-policy-update",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "metadata-rollback-with-state",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "altered-policy-target",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "expired-timestamp",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "rotated-target-key",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "retired-target-key",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "lost-state-unexpired-old-policy",
+          "outcome": "accept-gap"
+        },
+        {
+          "role": "client",
+          "case": "initial-policy-old-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "updated-policy-new-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "old-release-after-policy-update",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "metadata-rollback-with-state",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "altered-policy-target",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "expired-timestamp",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "rotated-target-key",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "retired-target-key",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "lost-state-unexpired-old-policy",
+          "outcome": "accept-gap"
+        },
+        {
+          "role": "client",
+          "case": "wrong-tuf-root",
+          "outcome": "reject"
+        }
+      ],
+      "limitations": [
+        "Synthetic publisher and client share a process and host.",
+        "The TUF root and E3 trust root are lab assumptions, not independently authenticated.",
+        "Lost state permits acceptance of still-unexpired old metadata.",
+        "Root-key rotation, online outage, CI publication and independent administration are untested."
+      ]
+    },
+    {
+      "experiment": "E3 TUF local feasibility",
+      "started_at": "2026-12-25T09:47:34+00:00",
+      "duration_seconds": 2.371,
+      "tuf_version": "7.0.1",
+      "synthetic_tuf_root_sha256": "9c843e5fb6eb9d34f92e53581d3a4aff53fc6147003bb8834e93a693c39fc10a",
+      "results": [
+        {
+          "role": "server",
+          "case": "initial-policy-old-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "updated-policy-new-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "old-release-after-policy-update",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "metadata-rollback-with-state",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "altered-policy-target",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "expired-timestamp",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "rotated-target-key",
+          "outcome": "accept"
+        },
+        {
+          "role": "server",
+          "case": "retired-target-key",
+          "outcome": "reject"
+        },
+        {
+          "role": "server",
+          "case": "lost-state-unexpired-old-policy",
+          "outcome": "accept-gap"
+        },
+        {
+          "role": "client",
+          "case": "initial-policy-old-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "updated-policy-new-release",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "old-release-after-policy-update",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "metadata-rollback-with-state",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "altered-policy-target",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "expired-timestamp",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "rotated-target-key",
+          "outcome": "accept"
+        },
+        {
+          "role": "client",
+          "case": "retired-target-key",
+          "outcome": "reject"
+        },
+        {
+          "role": "client",
+          "case": "lost-state-unexpired-old-policy",
+          "outcome": "accept-gap"
+        },
+        {
+          "role": "client",
+          "case": "wrong-tuf-root",
+          "outcome": "reject"
+        }
+      ],
+      "limitations": [
+        "Synthetic publisher and client share a process and host.",
+        "The TUF root and E3 trust root are lab assumptions, not independently authenticated.",
+        "Lost state permits acceptance of still-unexpired old metadata.",
+        "Root-key rotation, online outage, CI publication and independent administration are untested."
+      ]
+    }
+  ]
+}

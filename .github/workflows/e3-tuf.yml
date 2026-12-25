@@ -1,0 +1,52 @@
+name: E3 TUF local policy feasibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Describe client checks and limitations
+        run: |
+          {
+            echo '## E3 TUF local policy feasibility'
+            echo 'This non-signing simulation checks two existing E3 releases with synthetic TUF policy.'
+            echo 'A fresh or state-lost client can accept still-unexpired old policy.'
+            echo 'The bootstrap, state protection and independent administration are not proven.'
+            echo 'To reproduce the client checks, see the [TUF playbook](https://github.com/ai-primitives-attestations/attestation-lab/blob/main/docs/e3-tuf-playbook.md).'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned dependencies
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/tuf-venv"
+          "$RUNNER_TEMP/tuf-venv/bin/python" -m pip install -r requirements-tuf.txt
+          "$RUNNER_TEMP/tuf-venv/bin/python" -m pip check
+          bash scripts/install-e3-gh.sh "$RUNNER_TEMP/e3-gh"
+      - name: Download existing E3 evidence
+        run: |
+          set -euo pipefail
+          mkdir -p out/e3-old out/e3-new
+          gh release download e3-v1.0.1 --repo ai-primitives-attestations/attestation-lab --dir out/e3-old
+          gh release download e3-v1.0.3 --repo ai-primitives-attestations/attestation-lab --dir out/e3-new
+      - name: Simulate TUF policy and verify E3 releases
+        run: |
+          "$RUNNER_TEMP/tuf-venv/bin/python" tests/test_e3_tuf.py \
+            --gh "$RUNNER_TEMP/e3-gh/gh" --old-evidence-dir out/e3-old \
+            --new-evidence-dir out/e3-new --report out/e3-tuf-results.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e3-tuf-results
+          path: out/e3-tuf-results.json
+          if-no-files-found: error

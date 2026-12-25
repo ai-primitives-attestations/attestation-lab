@@ -7,6 +7,10 @@ rejected malformed draft under a lab-only trust assumption, with policy gaps.
 E4-E9 remain planned. See the lab's results for verified behavior and
 remaining gaps. Updated: 2026-12-25.
 
+An E3 follow-up locally simulates TUF policy distribution, rollback and
+targets-key rotation; it does not establish independent bootstrap or client
+state recovery. See [the findings](results/e3-tuf-local.md).
+
 ## 1. Objective and boundaries
 
 Evaluate practical combinations of artifact signing, provenance, transparency,
