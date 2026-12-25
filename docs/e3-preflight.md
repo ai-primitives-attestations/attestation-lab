@@ -1,8 +1,8 @@
 # E3: GitHub provenance preflight
 
-Status: research and preparation only. No E3 attestation or release has been
-created, and GitHub-native provenance verification for the lab has not yet
-been tested.
+Status: the preflight preceded one E3 attestation and release. See the
+[first-run findings](../results/e3-github.md) for observed behavior and
+remaining gaps. This document retains the preflight context.
 The [experiment plan](../experiment-plan.md) defines the full release and
 verification matrix.
 
@@ -23,7 +23,7 @@ Possible triggering actors include:
 |---|---|---|
 | Existing GitHub user login | The account already used for repository operations dispatches the run. | Technically plausible, but the public run can link back to that user. It is not suitable for the chosen non-personal-actor policy unless independently confirmed to be an appropriate non-personal automation account. |
 | Dedicated automation user | A separate GitHub user account is operated for the lab. | Its non-personal status and public profile/history require review; its credentials remain with the operator. |
-| GitHub App installation | An installed app uses an installation token to call the workflow-dispatch API. GitHub attributes installation API requests to the app. | The endpoint supports GitHub Apps. Confirm installation scope and least-privilege Actions permissions, and **test the resulting actor and triggering actor without requesting OIDC** before enabling signing; actual attribution has not been tested here. |
+| GitHub App installation | An installed app uses an installation token to call the workflow-dispatch API. GitHub attributes installation API requests to the app. | The endpoint supports GitHub Apps. Confirm installation scope and least-privilege Actions permissions, and **test the resulting actor and triggering actor without requesting OIDC** before enabling signing. The subsequent probe result is recorded below. |
 
 These are options, not a requirement to create both an account and an App.
 An App can have administrators and linked activity, so it does not guarantee

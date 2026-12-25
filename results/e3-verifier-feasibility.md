@@ -1,7 +1,8 @@
 # E3 verifier feasibility
 
-Status: preliminary verifier work, not an E3 release or a completed
-experiment. No new attestation was created for these checks.
+Status: preliminary verifier work predating the first E3 release; no new
+attestation was created for the checks described here. See the
+[first-run findings](e3-github.md) for subsequent results.
 
 On 2026-12-25, the pinned GitHub CLI 2.104.0 verified a pre-existing public
 [`cli/cli` release artifact](https://github.com/cli/cli/releases/tag/v2.104.0)
@@ -42,6 +43,7 @@ Trust-root acquisition requires an independently trusted bootstrap. The
 external release, attestation API and trust snapshot may change or become
 unavailable; this fixture is not a permanent guarantee.
 
-Real E3 build attestations, draft and release gates, fresh-download client
-verification, the full negative matrix, public metadata review, rollback
-prevention and independent policy provisioning remain outstanding.
+At this preliminary stage, real E3 build attestations, release gates and
+fresh-download client verification were outstanding. The first-run findings
+record their later exercise and the remaining negative matrix, rollback
+prevention and independent policy provisioning gaps.
