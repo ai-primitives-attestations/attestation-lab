@@ -31,6 +31,13 @@ correct restart state is supplied by the test. The experiment does not show
 real administration, persistence, network failure or independent deployment.
 Timing and dependency versions are in the report, not a benchmark.
 
+The [non-signing GitHub workflow](https://github.com/ai-primitives-attestations/attestation-lab/actions/runs/51788604871)
+also passed at commit `afaa34bbf29d84e6629a89be40f2017ea4acc01a`. Its
+downloaded artifact contained all 23 checkpoint outcomes, including the two
+state-rollback gaps, and the previous 19 TUF and 24 operator-recovery
+outcomes. The checkpoint report recorded 1.093 seconds on that runner;
+this is not a benchmark or evidence of independently operated roles.
+
 ## Tradeoffs and next decision
 
 Live challenges prevent the tested replay of an old signed response and
